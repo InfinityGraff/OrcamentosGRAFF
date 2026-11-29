@@ -110,19 +110,6 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         if(!j.Stts){return ''}
         return BSJsn(d_r(R).Ty,d_r(R).Cl).CLS.includes('Destk') ? `style="background:rgb(${j.Stts.Dark});color:${j.Stts.Texto}"` : ''
     }
-    function FiltrarNum(Typ,Col,Min,Max){LOG(Typ,Col,Min,Max)}
-    const Tm_RangNUM=(Typ,Col)=>
-    `<div class="RangeNum">
-        <div class="Bt">
-            <div class="Rang-Min" contenteditable>0</div>
-            <div class="Rang-Max" contenteditable>1000</div>
-        </div>
-        <div class="Range">
-            <input class="R1" type="range" max="1000" value="0"    oninput="SyncRangNum(this)">
-            <input class="R2" type="range" max="1000" value="1000" oninput="SyncRangNum(this)">
-        </div>
-        <button onclick="FiltrarNum('${Typ}','${Col}',Inn($('.Rang-Min',Pai(this))),Inn($('.Rang-Max',Pai(this))))">RODAR</button>
-    </div>`
 
     const Tm_Tm = {
         Lixo:(e,R,Rgx  )=>`<img      data-R="${R}" name="${e}" class="P-P PT HOV"  onclick="SB_RmvROW(this,'${d_r(R).Ty}','${d_r(R).Id}')" src="./CrudSB/Lixo.webp">`,

@@ -47,11 +47,26 @@
     //function FiltMesS(meses){return ['Data.is.null',...meses.map(m=>{const [a,b]=Meses2026[m] ; return `and(Data.gte.${a},Data.lt.${b})`})].join(',')}
     function FiltMesS(meses){return {or:[{field:'Data',op:'isnull'},...meses.map(m=>{const [a,b]=Meses2026[m];return {and:[{field:'Data',op:'gte',value:a},{field:'Data',op:'lt',value:b}]};})]};}
 
-    const FiltGlobal=[];
+    const Filt_ACC={};
 
     function FiltAcum(Typ,Modo='and',UsarGlobal=true,...Filtros){
-        const Base=[...(UsarGlobal?FiltGlobal:[]),...Filtros];
+        const Base=[...(UsarGlobal?Object.values(Filt_ACC[Typ]||{}):[]),...Filtros].filter(f=>f?.length===2 && f[1] && Object.keys(f[1]).length);
         return Base.length?{[Modo.toLowerCase()]:Base.map(([Rel,Cols])=>FiltRel(Rel===Typ?null:Rel,Cols))}:null;
+    }
+
+    function Push_Get(Typ,Key,Filt){
+        Filt_ACC[Typ]??={};
+        if(Filt?.length===2 && Filt[1] && Object.keys(Filt[1]).length) Filt_ACC[Typ][Key]=Filt;
+        else delete Filt_ACC[Typ][Key];
+        Rmv($(`.${Typ}_BtnClean`),'NONE');
+        GetTable(Typ,FiltAcum(Typ,'and',true));
+    }
+
+    function FiltRange(Col,Min,Max,Not=false){
+        const F=[];
+        if(Min!=='' && Min!=null) F.push({[`${Col}>`]:Number(Min)});
+        if(Max!=='' && Max!=null) F.push({[`${Col}<`]:Number(Max)});
+        return F.length?[null,Not?{not:{and:F}}:{and:F}]:null;
     }
 </script>
 
@@ -87,6 +102,9 @@
     #H_SERV td.none{display: table-cell !important;}
 
     .NoneTable{visibility:hidden}
+    .miniY{height: 17px !important;}
+    .W50{width: 50px;}
+    .laggg{min-width: 150px;}
 </style>
 
 <script> // BASE
@@ -101,16 +119,6 @@
             Entregue :c=>Mk('Entregue' ,c),
             Devendo  :c=>Mk('Devendo'  ,'Redd'),
             Concluido:c=>Mk('Concluído','YGrn')
-        },
-        GRAD:{// Muita GAMBIARRA
-            Falta_Data:Mk('Falta','Azul'),
-            Falta_Cont:Mk('Falta','Roxo'),
-            Falta_VlrO:Mk('Falta','Redd'),
-            Falta_Data_Cont:Mk('Falta','Yelw'),
-            Falta_Data_VlrO:Mk('Falta','Yelw'),
-            Falta_Cont_VlrO:Mk('Falta','Yelw'),
-            Falta_Data_Cont_VlrO:Mk('Zerado','Roxo','black'),
-            OK:Mk('OK','Gren'),
         },
         ARTE:{
             Data:c=>Mk('A_Data'   ,c),
@@ -203,11 +211,27 @@
             ${Tem ? '' : 
             `<b class="Ct none Atv">0</b><b class="Ct none Rtv">0</b>
             <div class="BndjFLT BNdj Abslt none">
-                ${bs?.TH=='Num' ? Tm_RangNUM(Typ,col) :
+                ${bs?.TH=='Num' ? 
+                `<div class="Cl gap">
+                    <input class="ThMin" placeholder="Maior que">
+                    <input class="ThMax" placeholder="Menor que">
+                    <div class="Ct">
+                        <label class="Ct"><input type="checkbox" name="Not"> NOT</label>
+                        <button onclick="Push_Get('${Typ}','Range_${col}',FiltRange('${col}',$('.ThMin',Avo(this)).value,$('.ThMax',Avo(this)).value,$('input',Pai(this)).checked))">Rodar</button>
+                    </div>
+                </div>`
+                :bs?.TH=='FK' ? 
+                `
+                <div class="CT">${BS[AA(col)]?.Pesq?.map(e=>`
+                    <div class="Cl">
+                        <input class="miniY W50" onclick="Tog(this,'W50')" placeholder="${e}">
+                        <span class="Sugg Cl ThSuggFK_${e}">${e}</span>
+                    </div>`).join('') ?? ''}</div>
+                `
+                :
                 `<div class="BjConf Stky Ev">
                     <input placeholder="PEsquisa em ${col}..." class="PesqCol_${Typ}_${col}" onkeydown="KeyEntr(()=>SB_Pesq('${Typ}','${col}'))">
-                    <img class="HOV PT Ct" onclick="TOV(this); F_Rndn('${Typ}','${col}')" src="./SVG/Icon_Randomizar.svg">
-                    <img class="HOV PT Ct" onclick="TOV(this);Ex_Filt('${Typ}','${col}')" src="./SVG/Icon_Destacar.svg">
+                    <img class="HOV PT Ct" onclick="TOV(this);F_Rndn('${Typ}','${col}')" src="./SVG/Icon_Randomizar.svg">
                 </div>
                 <span class="Sugg Cl">${col}</span>`}
             </div>
@@ -216,46 +240,63 @@
 
     async function Tm_Filt(Eu,Typ,col,Bs){   // ✔️ RENDERIZA FILT DOM Depende da Tabela Carregada
         BSFIL[Typ]??={} ; if(BSFIL[Typ][col]==true){return} ; BSFIL[Typ][col]=true // evitar carrergar 2 vezes
-        const Onclk =e=>`onclick="F_Clik(this,'${Typ}','${col}','${e}');Ex_Filt('${Typ}','${col}','${Bs}')"`
-        const Tm_FList=(arr,Typ,col)=>arr.map(e=>`<div class="Ct w100"><a class="PT RD HOV" ${Onclk(e)}>-</a><p data-Typ="${Typ}" data-Col="${col}">${e}</p><a class="PT RD HOV" ${Onclk(e)}>+</a></div>`).join('')
-        
-        const Lista = //Typ=="PDDS" && col=='Stts' ? ListEtps.map(e=>`${e[0]} <a style="fill:rgb(${COR1[e[1]]})">${SVGEtapas[e[0]]}</a>`) :
-                      Bs == 'SB'        ? await SB_Uniq(Typ,col) :
-                      Bs =='J'          ? Uniq(J[Typ].map(E=>E[col])) :
-                      Bs.includes('J-') ? Uniq(J[Typ].flatMap(E=>Array.isArray(E.OS)?E.OS.map(x=>x[Bs.split('-')[1]]):[])) :
-                      Bs.includes('O-') ? O[Bs.split('-')[1]]         :
-                      Bs =='Date'       ? ''                          :
-                      'nada'
-        const NovoArry = Lista.map(e=>e===''?"'Vazio'":e).sort(e=>e==="'Vazio'"?-1:1)
-        Inn($('.Sugg',Eu),Tm_FList(NovoArry,Typ,col))
+
+        async function Lista(Bss,TYP,COL){
+            return  Bss == 'SB'        ? await SB_Uniq(TYP,COL)      :
+                    Bss == 'J'         ? Uniq(J[TYP].map(E=>E[COL])) :
+                    Bss.includes('J-') ? Uniq(J[TYP].flatMap(E=>Array.isArray(E.OS)?E.OS.map(x=>x[Bss.split('-')[1]]):[])) :
+                    Bss.includes('O-') ? O[Bss.split('-')[1]]        :
+                    Bss =='Date'       ? []                          :
+                    []
+        }
+
+        const Tm_FList=(arr,Rel,col)=>arr.map(e=>`<div class="Ct w100">
+            <a class="PT RD HOV" onclick="Ex_Filt(this,'${Typ}','${Rel}','${col}','${e}','-')">-</a>    ${/*clicando aqui Subitrai o Filtro e mantem os outros*/ '' }
+            <p>${e}</p> ${/*clicando aqui troca o Filtro*/ '' }
+            <a class="PT RD HOV" onclick="Ex_Filt(this,'${Typ}','${Rel}','${col}','${e}','+')">+</a>    ${/*clicando aqui Soma o Filtro e mantem os outros*/ '' }
+            </div>`).join('')
+
+        const Formata=arr=>(arr??[]).map(e=>e===''?"'Vazio'":e).sort((a,b)=>(b==="'Vazio'")-(a==="'Vazio'"));
+
+        if(Bs=='FK'){
+            for(const e of BS[AA(col)]?.Pesq??[]){
+                const nBS=BSJsn(AA(col),e)?.TH
+                const NovoArryY=Formata(await Lista(nBS,AA(col),e))
+                if(NovoArryY.length!=0){Add($(`.ThSuggFK_${e}`),'laggg')}
+                Inn($(`.ThSuggFK_${e}`),Tm_FList(NovoArryY,AA(col),e))
+            }
+        }else{
+            const NovoArry=Formata(await Lista(Bs,Typ,col))
+            Inn($('.Sugg',Eu),Tm_FList(NovoArry,null,col))
+        }
     }
     
-    function F_Clik(Eu,Typ,col,val){         // ✔️ Pinta o Filt com Ativo e Desativo
+    function Ex_Filt(Eu,Typ,Rel,col,val,Modo){
         const [r,a]=['ThFilt_Rtv','ThFilt_Atv']
         const PP = $('p',Pai(Eu)) // Valor Clicado
         if(Inn(Eu)=='-'){if(Coten(PP,a)){Rmv(PP,a)}else{Tog(PP,r)}}
         if(Inn(Eu)=='+'){if(Coten(PP,r)){Rmv(PP,r)}else{Tog(PP,a)}}
-        const Notifi=e=>{const l = $$(`.ThFilt_${e}`,_th(Eu)).length ; const n = $(`b.${e}`,_th(Eu)) ; if(l==0){None(n)}else{Show(n)} ; Inn(n,l) } // Atualiza Notificações + ou -
+        const Notifi=e=>{const l = $$(`.ThFilt_${e}`,_th(Eu)).length ; const n = $(`b.${e}`,_th(Eu)) ; if(l==0){None(n)}else{Show(n)} ; Inn(n,l) }
         Notifi('Atv') ; Notifi('Rtv')
-    }
-    
-    function Ex_Filt(Typ){                   // ✔️ (Typ,col,Bs) 
-        const aTV=$$(`#H_${Typ} > thead .ThFilt_Atv`).map(e=>[e.dataset.col,Txt(e)]);
-        const rTV=$$(`#H_${Typ} > thead .ThFilt_Rtv`).map(e=>[e.dataset.col,Txt(e)]);
-        const Agrupar=Arr=>Object.groupBy(Arr,([col])=>col)
-        const Pos=Agrupar(aTV),Neg=Agrupar(rTV)
-        const Filtros=[]
-        for(const [col,pares] of Object.entries(Pos)) Filtros.push(     {field:col,op:'in',value:pares.map(e=>e[1])})
-        for(const [col,pares] of Object.entries(Neg)) Filtros.push({not:{field:col,op:'in',value:pares.map(e=>e[1])}})
-        const Filt = Filtros.length?{and:Filtros}:null
-        return GetTable(Typ,Filt)
+
+        const Key=`${Typ}_${Rel}_${col}`;
+        const Atual=Filt_ACC[Typ]?.[Key]?.[1]?.[col];
+        let Arr=Atual==null?[]:[Atual].flat();
+
+        if(Modo==='+')      Arr=[...new Set([...Arr,val])];
+        else if(Modo==='-') Arr=Arr.filter(e=>e!==val);
+
+        if(val==='') Arr=[];
+
+        Push_Get(Typ,Key,Arr.length?[Rel,{[col]:Arr}]:null);
     }
     
     function F_Clen(Typ){                    // ✔️ Limpa todos os Filtros
-        //TRs(Typ).forEach(e=>{For(20).forEach(E=>Rmv(e,`n${E}`)) ; Bkg(e,'')}) // Exibe todas as Linhas e Limpa o Random
         $$('.ThFilt b'  ).forEach(e=>None(e)) // Limpa Notifi dos Filter
         const Class = ['ThFilt_Atv','ThFilt_Rtv','SelectSoma']
         Class.forEach(e=>{$$(`.${e}`).forEach(E=>{Rmv(E,e)})})
+        delete Filt_ACC[Typ] // Limpa tabela atual
+        Add($(`.${Typ}_BtnClean`),'NONE')
     }
 </script>
 
@@ -339,55 +380,54 @@
 </script>
 
 <script> // ---- AUTOCOMP & COLOR ----
-    const Regra=v=>v==0 ? 0 : v < 10 ? 10 : v
     const Menor=Arr=>isArr(Arr) && Arr.length ? Arr.reduce((a,b)=>a.Stts.Lv < b.Stts.Lv ? a : b) : null
     
     const COMP = {
         PDDS:{
-            Stts:j=>{const E   = Menor(j.Serv)?.Stts||''
-                     const Ed  = LALEL.SERV.Devendo()
-                     const Dev = {Opc:1,BkPcy:`rgb(${Ed.Cor})`,Lv:0,...Ed}
-                     return E?.Stts=='Entregue' && j.Deve ? Dev : E}
+            Stts:j=>{
+                const E   = Menor(j.Serv)?.Stts||''
+                const Ed  = LALEL.SERV.Devendo()
+                const Dev = {Opc:1,BkPcy:`rgb(${Ed.Cor})`,Lv:0,...Ed}
+                return E?.Stts=='Entregue' && j.Deve ? Dev : E
+            }
         },
         SERV:{
             Clnt:j=>{if(j.Pdds){return [j.Pdds[0]?.Clnt[0]]}},
             Foto:j=>`Foto/${j.Id}.webp` ?? '',                  // OK
-
-            Stts:j=>{
+            Stts:j=>{ // da pra fazer HELPER disso e juntar com o de ARTE
                 const S     = j.Stts
                 const Etp   = LALEL['SERV'][Rmvact(S.Stts)](S.Cor)
                 const opc   = _0_1(S.True/S.Total)
                 const BkPcy = `rgba(${Etp.Cor},${(opc).toFixed(2)})` // ver se faço Helper com isso!
-                const Level = ObjKey(LALEL['SERV']).indexOf(S.Stts)
+                const Level = ObjKey(LALEL['SERV']).indexOf(Rmvact(S.Stts))
                 return {Opc:opc,BkPcy:BkPcy,Lv:Level,...Etp}
             },
         },
-        PGMT:{
-            Clnt:j=>{if(j.Pdds){return [j.Pdds[0]?.Clnt[0]]}},
+        PGMT:{Clnt:j=>{if(j.Pdds){return [j.Pdds[0]?.Clnt[0]]}},
         },
         GRAD:{ImgU:j=>`Grad/${j.Id}.webp` ?? ''                     // OK
              ,ImgG:j=>`Grad/${j.Id.replace(/_\d*$/,"")}.webp` ?? '' // OK
-             ,Valr:j=>j.Forn=='Barraca' ? j.Qnt * 120 : Regra(NAN(j.Lag * j.Alt * ValForn[j.Forn]?.[j.SrvF]?.[0]?.val)) * j.Qnt
+             ,Valr:j=>NAN(j.Lag * j.Alt * ValForn[j.Forn]?.[j.SrvF]?.[0]?.val) * j.Qnt // Criar o Calculo por fora, e só chamar ele popr aqui, pq este calculo tbm vai ser usado pelo oninput do TD, mesma coisa pra Surg
              ,VlrO:j=>SOMA_Obj(j.OS,'Valr')
         },
         OS  :{Oimg:j=>  `OS/${j.Id}.webp` ?? ''},                   // OK
         UBER:{Img :j=>`Uber/${j.Id}.webp` ?? ''},                   // OK
         CLNT:{Foto:j=>`Clnt/${j.Id}.webp` ?? ''
-            ,Soma:j=>j.Pdds ? SOMA_Obj(j.Pdds,'Valr') : 0
-            ,Medi:j=>j.Soma/(j.Pdds?.length||1)
-            ,Cust:j=>j.Pdds ? SOMA_Obj(j.Pdds,'Cust') : 0
-            ,Lcro:j=>j.Cust==0 ? '' : j.Pdds ? SOMA_Obj(j.Pdds,'Lcro') : 0
+             ,Soma:j=>j.Pdds ? SOMA_Obj(j.Pdds,'Valr') : 0
+             ,Medi:j=>j.Soma/(j.Pdds?.length||1)
+             ,Cust:j=>j.Pdds ? SOMA_Obj(j.Pdds,'Cust') : 0
+             ,Lcro:j=>j.Cust==0 ? '' : j.Pdds ? SOMA_Obj(j.Pdds,'Lcro') : 0
             },
         ARTE:{Cust:j=>j.Valr*0.7
-            ,Lcro:j=>j.Valr*0.3
-            ,Sttts:j=>{
+             ,Lcro:j=>j.Valr*0.3
+             ,Sttts:j=>{ // da pra fazer HELPER disso e juntar com o de SERV
                 const S     = j.Sttts
                 const Etp   = LALEL['ARTE'][Rmvact(S.Stts)](S.Cor)
                 const opc   = _0_1(S.True/S.Total)
-                const BkPcy = `rgba(${Etp.Cor},${(opc).toFixed(2)})` // ver se faço Helper com isso!
+                const BkPcy = `rgba(${Etp.Cor},${(opc).toFixed(2)})`
                 const Level = ObjKey(LALEL['ARTE']).indexOf(S.Stts)
                 return {Opc:opc,BkPcy:BkPcy,Lv:Level,...Etp}
-            }
+             }
             },
     }
 
@@ -486,7 +526,7 @@
         const Flags = `<a class="Abslt Ct">${SVVVGG['Flag']}${SVVVGG['Flag']}</a>`
         const Img   = Find.map(e=>{
                                      if(!e){return ''} // Gambiarra
-                                     if(Typ=='PDDS' && Col=='Clnt'){return e?.Cntt ? `<img class="HOV" loading="lazy" onclick="CopyFone('${e.Cntt}',this)"  src="./CrudSB/Fone.webp">`:''}
+                                     if(Typ=='PDDS' && Col=='Clnt'){return e?.Cntt ? `<div>${e.Tag=='VIP'?'⭐':''}</div><img class="HOV" loading="lazy" onclick="CopyFone('${e.Cntt}',this)"  src="./CrudSB/Fone.webp">`:''}
                                 else if(Typ=='PDDS' && Col=='Serv'){return e?.Arte ? e.Arte.map(E=>AllImgs(E,'ARTE')).join('')+Flags : ''}
                                 else if(Typ=='GRAD' && Col=='Serv'){return ''} // e?.Arte ? e.Arte.map(E=>AllImgs(E,'ARTE')).join('') : ''}
                                 else{return AllImgs(e,COL)}
@@ -494,11 +534,10 @@
         return {Tt,Nm,Img}
     }
 
-
     function NoneGrupTH(Typ,Col,Grup){
         if(Typ=='SERV'){
             if(!Grup){return ""}
-            LOG(Typ,Col,Grup)
+            //LOG(Typ,Col,Grup)
             if(Col=='Grd2' && Grup=='PRINT/CHAPA'){return "none"}
             return Grup.split('/').every(g=>GrupNone[g]?.includes(Col)) ? "none" : ""
         }else{return ""}
@@ -531,7 +570,7 @@
 
     const LoadBndj=(Eu,R,Btn)=>{     // Renderiza Bandeija
         if(Coten($('.BNdj',Pai(Eu)),'none') || Btn=='Btn'){
-            if(BjCarregado.includes(R) && Btn!='Btn'){return} ; BjCarregado.push(R)
+            //if(BjCarregado.includes(R) && Btn!='Btn'){return} ; BjCarregado.push(R)
             function LoadLinhasBndj(R){
                 function Agrupar(dados){
                     return dados.reduce((g,o)=>{
@@ -549,7 +588,7 @@
                 if(COL=='PDDS'){Ths=ArrDif(Ths,'Id')}               // aqui é uma Gambiarra pra Remover o Id de Bandeijas de Pdds (pois uso Rg no Lugar)
                 /*GAMBIARRA*/ const DATAA = `<p class="P-P Ct h100 Abslt" onclick="TrcFih2(this,$('input',Pai(this)))">${'Data'}</p><input type="date" class="Abslt NONE" onblur="Inn($('p',Pai(this)),this.value?YMD(this.value):'Data');TrcFih2(this,$('p',Pai(this)))">`          
 
-                LOG('Novas',FIND)
+                //LOG('Novas',FIND)
                 return  ObjEtr(FIND).map(([k,v])=>{
                     return `<table class="Bdj_${COL} TblG_${k}">
                         <thead><tr>${Ths.map(t=>`<th class="${NoneGrupTH(COL,t,k)}" ${ColSpan(COL,t,k)}>${t}</th>`).join('')}</tr></thead>
@@ -582,7 +621,7 @@
                     <div class="BndjTBL BNdj Abslt none Cl"><a>${SVG.Ponta}</a>
                         <table class="TblNew"></table>
                         <div class="TabelasAQUI Cl Gap"></div>
-                        ${Tm=='Bndj'?`<button class="Mini" onclick="AddRowBdj(this,'${R}')">  + Novo  ${RmvPlural(D_Brev[COL]||'NADA')}</button>`:
+                        ${Tm=='Bndj'?`<button class="Mini" style="z-index:5" onclick="AddRowBdj(this,'${R}')">  + Novo  ${RmvPlural(D_Brev[COL]||'NADA')}</button>`:
                           Tm=='Link'?`<button class="Mini" onclick="  RmvLink(this,'${R}')">Deslinkar ${Col}</button>
                                       <button class="Mini" onclick="Tog_N($('.TrcLINK',Pai(this)))">Trocar ${Col}</button><div class="TrcLINK none">${Tm_Tm['Link']('',R)}</div>`:''}
                     </div>
@@ -602,20 +641,22 @@
     }
 
     function PrepTable(Typ){
+        const GetAcc = `GetTable('${Typ}',FiltAcum('${Typ}','and',true))`
         return `
         <div class="Bt Stky w95" style="height:40px">
             <a>.</a>
             <div class="gap Ct">
-            ${Typ=="PDDS"?`
-                <button onclick="GetTable('${Typ}', FiltRel(null,{'Valr':0})                   )">Sem Valor      </button>
-                <button onclick="GetTable('${Typ}', FiltRel(null,{'!Deve':0})                  )">Falta Pagamento</button>
-                <button onclick="GetTable('${Typ}', FiltRel('SERV',{'!Stts.Stts':'Concluído'}) )">Pendentes      </button>
-                `: ''
-            }
+                ${Typ=="PDDS"?`
+                    <button onclick="Push_Get('${Typ}','SemValr',[ null ,{'Valr' :0}]               )">Sem Valor      </button>
+                    <button onclick="Push_Get('${Typ}','FaltaPg',[ null ,{'!Deve':0}]               )">Falta Pagamento</button>
+                    <button onclick="Push_Get('${Typ}','Pendnts',['SERV',{'!Stts.Stts':'Concluído'}])">Pendentes      </button>
+                    <button onclick="">Prejuizos      </button>
+                    `: ''
+                }
             </div>
         </div>
         <div class="Bt Stky w95" style="height:40px">
-            ${Typ=='SERV' || Typ=='PGMT' ? '' : `<button onclick="SB_AddROW('${Typ}')">+ Nova Linha</button>`}
+            ${Typ=='SERV' || Typ=='PGMT' ? '' : `<button onclick="SB_AddROW('${Typ}')">+ Nova Linha</button>`} ${/*esta informação tem na tabela Supabase BS.NEW*/ ''}
             <div id="PagPesq_${Typ}" class="PagPEsq w40"></div>
             <div id="COnf_${Typ}"    class="Configs CT gap">
                 ${Tm_Interup2(SVG.List,SVG.Card,`TrcTog($('#H_${Typ}'),'Tbla','Card');Tog_Card('${Typ}')`)}
@@ -624,13 +665,13 @@
                 ${Tm_Check2(SVG.Rsumo,'',`Rsumo('${Typ}')`)}
             </div>
             <div class="Ct">
-                <p class="PT"><</p>
+                <p class="PT"><</p> ${/*mês anterior */ ''}
                 <select onchange="GetTable('${Typ}',FiltMesS([this.value]))">${Tm_Opt(['Meses',...ObjKey(Meses2026)])}</select>
-                <p class="PT">></p>
+                <p class="PT">></p> ${/*próximo mês*/ ''}
             </div>
-            ${Typ=='GRAD' ? `<select onchange="GetTable('${Typ}',this.value)">${Tm_Opt(['Fornecedor','G','B','I','U','J','RR','W','WM'])}</select>` :  ''}
-            <button onclick="LOG('deve fazer a Requisição Novamente')">${SVG.Rload.replace('HOV PT','')}</button>
-            <button onclick="   F_Clen('${Typ}')"> ${SVG.Cler.replace('HOV PT','')}</button>
+            ${Typ=='GRAD' ? `<select onchange="GetTable('${Typ}',this.value)">${Tm_Opt(['Fornecedor','G','B','I','U','J','RR','W','WM'])}</select>` :  ''} ${/*melhorar este this.value*/ ''}
+            <button                                                         onclick="                ;Push_Get('${Typ}','Reload',[])" title="Recarrega a tabela Mantendo os Filtros Acumulado">${SVG.Rload.replace('HOV PT','')}</button>
+            <button class="${Typ}_BtnClean ${ObjKey(Filt_ACC[Typ]||{})?'NONE':''}" onclick="F_Clen('${Typ}');GetTable('${Typ}',null)" title="Recarrega a tabela Limpando tudo"                >${SVG.Cler.replace( 'HOV PT','')}</button>
             <div class="IconSVG Ct Rltv" onclick="Tog_N($('.MoreTable',this))">${SVG.More}
                 <div class="MoreTable Abslt Box1 none Cl">
                     <button onclick="RenderBS('${Typ}')">Abrir o BS</button>
@@ -639,7 +680,7 @@
             </div>
         </div>
         <div id="InfoBS_${Typ}" class="w95 none"></div>
-        <div class="WrapTable CT w95"><table id="H_${Typ}" class="hMin Tbla w100"><thead class="Stky"></thead><tbody></tbody><tfoot class="Stky2"></tfoot></table></div>
+        <div class="WrapTable CT w95"><table id="H_${Typ}" class="hMin Tbla w100"><thead class="Stky" style="z-index:5"></thead><tbody></tbody><tfoot class="Stky2"></tfoot></table></div>
         ${Typ=="ARTE" ? `<div class="w95 Ct"><div id="Dash_Dsng" class="Ct w50 Gap"></div><div id="Dash_CEO" class="Ct w50 Gap"></div></div>` : ''}
         `
     }  
@@ -661,12 +702,14 @@
     // Várias cores    FiltRel('SERV',{'Stts.Cor':['Roxo','YGrn']})
     // Excluir uma cor FiltRel('SERV',{'!Stts.Cor':'Roxo'})
 
-    
+    // usando ACC natural GetTable('PDDS',FiltAcum('PDDS','and',true));
+    // usando ACC concatenando extra GetTable('PDDS',FiltAcum('PDDS','and',true,['PDDS',{'Valr>':100}]));    (bom pra pesquisar dentro do Filtro)
+    // iguinora o ACC GetTable('PDDS',FiltAcum('PDDS','and',false,['SERV',{Serv:'Adesivo'}]));
 
     // FiltRel('SERV',{'Grup':null})
 
     async function GetTable(Typ,Filt,Exessao){
-        if(carregado.includes(Typ) && Filt==null){return} ; carregado.push(Typ)
+        //if(carregado.includes(Typ) && Filt==null){return} ; carregado.push(Typ)
         const FiltBase  = {PDDS:FiltMesS(['Outubro'])}
         const Filtro    = Filt=='Vazio'|| !Filt ? FiltBase[Typ] : Filt
         const FClnt     = Typ=="CLNT" && Filt==undefined ? {relation:'PDDS',where:{field:'Id',op:'notnull'}} : null
@@ -738,5 +781,6 @@
 
     // GetUnique('PDDS',['Cmnt']) só pra mostrar como usar o Unique
 </script>
+
 
 </html>

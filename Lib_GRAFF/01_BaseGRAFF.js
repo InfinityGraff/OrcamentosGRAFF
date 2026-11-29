@@ -453,20 +453,6 @@ const AllAll  = stg=>Object.fromEntries(EtrProd.map(([k,v])=>[k,v[stg]  ||[]]))
 const Vari    = e=>Prod[e] ? ObjKey(Prod[e].Tipos) : ''
 const FiltOn  = E=>Object.entries(Prod[E]?.Tipos||{}).flatMap(([n,o])=>(o.Table||[]).flatMap(([l,g,q])=>q.filter(e=>e[3]=='on').map(e=>[[...e,g],`${E}_${n}_${l}`.replace(/\./g,'')])))
 
-const O = {
-    Forn:['','Grafit','BPrint','Tatiane','Inová','Bureal','Stock','Arte','JLTal','Varyus','NovaImp','Barraca','Jailson','--'], // TEM QUE SER DINÂMICO
-    Serv:['',...AllProd],
-    SrvF:['',...new Set(Object.values(ValForn).flatMap(Object.keys))], // Tem que vir da TABELA de Produtos
-    Tipo:['','Recorte',...Uniq(AllProd.flatMap(e=>Vari(e)))],
-    Stts:['','Orçamento','Arte','Impressão','Acabamento','Pronto','Entregue','Devendo','Concluído'],
-    Cams:['','PP (Inf)','P (Inf)','M (Inf)','G (Inf)','PP','P','M','G','GG','XG','XXG'], // Tem que vir da TABELA de Produtos
-    Form:['','Pix','Av','Card','QR'], // Fixo
-    Pgmt:['','Pix','Av','Card','QR'], // Fixo
-    Dsng:['','Allan','Baby','Fexta','Italo','Euryk','Eurik','Canva','Karol','Landia','--',''], // TEM QUE SER DINÂMICO
-    TArt:['','Criação','Recriação','Vetorização','Digitação','Modificação','Adaptação','Restauração','Imagem','do Cliente','Ja Tinha','n Precisa'], // TEM QUE SER DINÂMICO
-    True:['true','false']
-}
-
 const Buxa = {
     "Adesivo" :["Blackout","Brilho","Espelhado","Transparente","Perfurado","UV","Laminado","Holográfico"],
     "Etiqueta":["Personalizado","Redonda","Refilada"],
@@ -499,3 +485,18 @@ const Buxa = {
     "Display" :["Acrílico","PVC 10mm"],
     "Crachá"  :["Acrílico","PS 1mm"],
 }
+
+const O = {
+    Forn:['','Grafit','BPrint','Tatiane','Inová','Bureal','Stock','Arte','JLTal','Varyus','NovaImp','Barraca','Jailson','--'], // TEM QUE SER DINÂMICO
+    Serv:['',...ObjKey(Buxa)],
+    SrvF:['',...new Set(ObjVal(ValForn).flatMap(Object.keys))], // Tem que vir da TABELA de Produtos
+    Tipo:['',...ObjVal(Buxa).flat()],
+    Stts:['','Orçamento','Arte','Impressão','Acabamento','Pronto','Entregue','Devendo','Concluído'],
+    Cams:['','PP (Inf)','P (Inf)','M (Inf)','G (Inf)','PP','P','M','G','GG','XG','XXG'], // Tem que vir da TABELA de Produtos
+    Form:['','Pix','Av','Card','QR'], // Fixo
+    Pgmt:['','Pix','Av','Card','QR'], // Fixo
+    Dsng:['','Allan','Baby','Fexta','Italo','Euryk','Eurik','Canva','Karol','Landia','--',''], // TEM QUE SER DINÂMICO
+    TArt:['','Criação','Recriação','Vetorização','Digitação','Modificação','Adaptação','Restauração','Imagem','do Cliente','Ja Tinha','n Precisa'], // TEM QUE SER DINÂMICO
+    True:['true','false']
+}
+
