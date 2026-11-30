@@ -6,6 +6,7 @@ const Forns       = ['G','B','I','RR','U','J','W','T']
 const Dbbrev      = {T:'Tatiane',G:'Grafit',B:'BPrint',I:'Inová',U:'Bureal',RR:'Barraca',W:'NovaPrint','-':'--'}// deve ter um desse em um BS diferente
 const COR1        = {YGrn:'125,228,99',Gren:'147,196,125',Yelw:'255,229,153',Roxo:'180,167,214',Azul:'164,194,244',Redd:'234,153,153',Opcy:'0,0,0,0'}
 const COR2        = {YGrn:'63,139,13' ,Gren:'39,80,12'   ,Yelw:'133,99,0'   ,Roxo:'80,0,146'   ,Azul:'0,54,146'   ,Redd:'134,0,0'    ,Opcy:'0,0,0,0'}
+const Mesess      = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
 
 const CorSttsGRAD = {
     0: '#3F8B0D', // Verde
@@ -123,33 +124,19 @@ const TIPOS_ARTES = [
     { Nome:"Plano de Fundo"   , Valr:10.00}
 ]
 
-const Meses2026 = {
-    Janeiro:  ['2026-01-01','2026-02-01'],
-    Fevereiro:['2026-02-01','2026-03-01'],
-    Março:    ['2026-03-01','2026-04-01'],
-    Abril:    ['2026-04-01','2026-05-01'],
-    Maio:     ['2026-05-01','2026-06-01'],
-    Junho:    ['2026-06-01','2026-07-01'],
-    Julho:    ['2026-07-01','2026-08-01'],
-    Agosto:   ['2026-08-01','2026-09-01'],
-    Setembro: ['2026-09-01','2026-10-01'],
-    Outubro:  ['2026-10-01','2026-11-01'],
-    Novembro: ['2026-11-01','2026-12-01'],
-    Dezembro: ['2026-12-01','2027-01-01']
-}
-
 const ValForn = {
-    Grafit:{
-        'Adesivo'     :[{val: 20.00, data:"2025-01-01"}],
-        'Transparente':[{val: 25.00, data:"2025-01-01"}],
-        'Blackout'    :[{val: 25.00, data:"2025-01-01"}],
-        'Perfurado'   :[{val: 35.00, data:"2025-01-01"}],
-        'Recorte'     :[{val: 32.00, data:"2025-01-01"}],
-        'Banner'      :[{val: 22.00, data:"2025-01-01"}],
-        'Faixa'       :[{val: 22.00, data:"2025-01-01"}],
-        'L.ilhos'     :[{val: 22.50, data:"2025-01-01"}],
-        'Lona'        :[{val: 22.00, data:"2025-02-05"}],
-    },BPrint:{
+    G_:{
+        'Adesivo-Brilho'      :[{val: 20.00, data:"2025-01-01"}],
+        'Adesivo-Fosco'       :[{val: 20.00, data:"2025-01-01"}],
+        'Adesivo-Transparente':[{val: 25.00, data:"2025-01-01"}],
+        'Adesivo-Blackout'    :[{val: 25.00, data:"2025-01-01"}],
+        'Adesivo-Perfurado'   :[{val: 35.00, data:"2025-01-01"}],
+        'Adesivo-Recorte'     :[{val: 32.00, data:"2025-01-01"}],
+        'Lona-Banner'         :[{val: 22.00, data:"2025-01-01"}],
+        'Lona-Faixa'          :[{val: 22.00, data:"2025-01-01"}],
+        'Lona-L.ilhos'        :[{val: 22.50, data:"2025-01-01"}],
+        'Lona-Lona'           :[{val: 22.00, data:"2025-02-05"}],
+    },B_:{
         'Adesivo'     :[{val: 20.00, data:"2025-01-01"}],
         'Transparente':[{val: 25.00, data:"2025-01-01"}],
         'Blackout'    :[{val: 25.00, data:"2025-01-01"}],
@@ -159,9 +146,9 @@ const ValForn = {
         'Faixa'       :[{val: 24.00, data:"2025-01-15"}],
         'L.ilhos'     :[{val: 24.00, data:"2025-02-05"}],
         'Lona'        :[{val: 22.00, data:"2025-02-05"}],
-    },'Inová':{
+    },I_:{
         'Camisa'   :[{val: 25.00, data:"2025-02-05"}],
-    },Bureal:{
+    },U_:{
         'Cartão'   :[{val: 20.00}]
     }
 }
@@ -446,7 +433,7 @@ const Prod = { // Adicionar pra todos eles a proporção do Desconto pela quanti
 }
 
 const EtrProd = ObjEtr(Prod)
-const ORDEM= ['Trofeu','Adesivo','Etiqueta','Perfurado','Lona','Quadro','ímã','Bandeira','DTF','Cartão','Panfleto','Talão','Tag','Cardápio','Tabela','Camisa','Calção','WindFlag','BigBall','Letreiro','Recorte','Arte','Vendas']
+const ORDEM   = ['Trofeu','Adesivo','Etiqueta','Perfurado','Lona','Quadro','ímã','Bandeira','DTF','Cartão','Panfleto','Talão','Tag','Cardápio','Tabela','Camisa','Calção','WindFlag','BigBall','Letreiro','Recorte','Arte','Vendas']
 const AllProd = ObjEtr(Prod).map(([k])=>k).sort((a,b)=>ORDEM.indexOf(a)-ORDEM.indexOf(b))
 const HotKy   =      Object.fromEntries(EtrProd.map(([k,v])=>[k,v.HotKey||[]]))
 const AllAll  = stg=>Object.fromEntries(EtrProd.map(([k,v])=>[k,v[stg]  ||[]]))

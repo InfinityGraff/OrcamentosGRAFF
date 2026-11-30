@@ -145,6 +145,7 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
                         <a>${SVG.Ponta}</a>
                         <input class="Stky" placeholder="${Place}" ${Place=='Clnt'?`oninput="Tm_Sugg(this,'${R}')"`:`onkeydown="KeyEntr(()=>Tm_Sugg(this,'${R}'))"`}>
                         <span class="Sugg Cl"></span>
+                        <button class="Mini" onclick="Prov_Grad('${d_r(R).Ty}','${d_r(R).Id}')">Provavel Grad</button>
                         <button onclick="SB_Link(this,Vll($('input',Pai(this))),'${R}')">Adicionar +</button>
                     </div>
                 </div>`
@@ -162,7 +163,7 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
     const Tm_Sklt   =Typ=>For(16).map(()=>`<tr>${For(10).map(()=>`<td><div class="Sklt"></div></td>`).join('')}</tr>`).join('') // Esqueleto
     const Tm_R      =(Typ,Id,Col)=>`${Typ}-${Id}-${Col}-${BSJsn(Typ,Col)?.TM}-_-_` // esses 2 Ultimos _-_ acho q ja da pra remover
     const Tm_Td     =(Typ,Id,Col,Val,x,Rgx,j)=>{const _R=Tm_R(Typ,Id,Col) ; if(Id=='--'){return ''} ; return `<td class="${BSJsn(Typ,Col)?.CLS} Rltv ${NoneGrup(Typ,Col,j.Grup)}" ${ColSpan(Typ,Col,j.Grup)} style="grid-area:${ABC[x]}">${Tm_Tm[d_r(_R).Tm](Val,_R,Rgx,j)}</td>`}
-    const Tm_Tr     =(Typ,Arr,Rgx)=>Arr.map(j=> j ? `<tr class="tr-${j.Id}" ${Typ=='GRAD'?CSS_Stts3(CorSttsGRAD2[j.Stts.Resta]):Typ=='ARTE'?CSS_Stts2(j):CSS_Stts(j)}>${OrdCols(j,BS[Typ].Orden).map(([Col,Val],x)=>Tm_Td(Typ,j.Id,Col,Val,x,Rgx,j)).join('')}</tr>`:'').join('')
+    const Tm_Tr     =(Typ,Arr,Rgx)=>Arr.map(j=> j ? `<tr class="tr-${j.Id}" ${Typ=='GRAD'?CSS_Stts3(CorSttsGRAD2[j?.Stts?.Resta]):Typ=='ARTE'?CSS_Stts2(j):CSS_Stts(j)}>${OrdCols(j,BS[Typ].Orden).map(([Col,Val],x)=>Tm_Td(Typ,j.Id,Col,Val,x,Rgx,j)).join('')}</tr>`:'').join('')
     const Tm_tdFoot =(Typ,Arr    )=>Arr.map(col=> `<td data-R="${Tm_R(Typ,'Foot',col)}" class="Rltv ${BSJsn(Typ,col)?.CLS.includes('none')?'none':''}"></td>`).join('')
     const Tm_tbody  =(Typ,Arr,Rgx)=>Inn($(`#H_${Typ} > tbody`),Tm_Tr(Typ,Arr||J[Typ],Rgx))
 
@@ -375,8 +376,6 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
             else     {LOG(`💾✏️ SB_EDITJSON(${tbl},${uid},${col})`) ; MyAlert(`"${path.at(-1)}" Editado!`)}
         }catch(err)  {ERR('Erro:',err) ; MyAlert('Erro ao atualizar JSON')}
     }
-
-
     function RenderBS(Typ){
         const List=['COL','TM','TH','FOOT','CLS','NONE','SRC'] // ['COL','TM','CLS','NONE','SRC','TH','LINK','LnkEX','FOOT','DPCK','COR','AUTO']
         const Obj=BS[Typ].Json
@@ -408,8 +407,6 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         }
         Sb_EDIT('BS',Row.Id,{Json:Row.Json=json})
     }
-
-
     function FiltRel(Rel,Cols,Modo='and'){
         const Conv=o=>{
             if(Array.isArray(o))return o.map(Conv);
@@ -442,4 +439,12 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
 
         const where=Conv(Cols);
         return Rel?{relation:Rel,where}:where;
+    }
+    async function SB_Get_Filt (Typ,col){
+        const {data      } = await supaBASE.rpc('get_unique_col',{t:Typ,c:col}) ; FF[`${Typ}${col}`]=data
+    }
+    
+    async function Provavel_Grad(tabela,Id,Forn,Descrip){
+        const {data,error} = await supaBASE.rpc('provavel_grad',{tabela, id:Id, forn:Forn, descrip:Descrip});
+        if(error) throw error;return data;
     }

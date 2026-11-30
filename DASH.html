@@ -154,7 +154,6 @@
     }
     
     function RenderCalHeat(Div,Dados,Ano){
-        const CalMeses  = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
         const CalSemana = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']
         function CorCal(q,max,fds){if(!q && fds)return '#454552'; return `rgba(192,132,252,${max ? q/max : 0})`;}
         const Max=Math.max(0,...Object.values(Dados).map(Number));
@@ -163,7 +162,7 @@
             const primeiro=new Date(Ano,m,1).getDay();
             const total=new Date(Ano,m+1,0).getDate();
             html+=`<div class="CalMes">
-                <h3>${CalMeses[m]}</h3>
+                <h3>${Mesess[m]}</h3>
                 <div class="CalGrid">
                 ${CalSemana.map(d=>`<div class="CalSemana">${d}</div>`).join('')}
                 ${'<div></div>'.repeat(primeiro)}`;
