@@ -182,7 +182,7 @@
                 <img class="AaAa" style="width:17px" onclick="SB_Pesq(${Ipt},'${Typ}')" src="./SVG/Icon_Lupa.svg">
             </div>
             <a class="AaAa Abslt PT" style="left:8px;top:8px" onclick="Tog_N(this);Tog($('.COL1',Avo(this)),'NONE')">▼</a>
-            <select class="COL1 Abslt NONE" style="top:0px;left:0px;width:70px">${Tm_Opt(['',...BS[Typ].Pesq])}</select>
+            <select class="COL1 Abslt NONE" style="top:0px;left:0px;width:70px">${Tm_Opt(['',...BS[Typ]?.Pesq||[]])}</select>
         </div>`
     }
 
