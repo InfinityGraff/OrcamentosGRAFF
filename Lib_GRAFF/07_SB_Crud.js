@@ -23,7 +23,7 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
     const TrcFih2 = (e, showChild) =>{ Rmv(showChild,'NONE') ; Filh(Pai(e)).forEach(f => (f === e ? None(f) : (showChild ? (f === showChild ? Show(f) : None(f)) : Show(f)))) || (showChild && showChild.focus())} ; // GAMBIARRA
 
     function fazJJJ(Typ,dados,Unico){
-        const Tabelas=['Pdds','Serv','Pgmt','Clnt','Grad','Arte','OS','Uber']
+        const Tabelas=['Pdds','Serv','Pgmt','Clnt','Grad','GrdG','Arte','OS','Uber']
         const Acc={}
         const Norml=j=>{
             if(!j||typeof j!='object'||isArr(j))return j
