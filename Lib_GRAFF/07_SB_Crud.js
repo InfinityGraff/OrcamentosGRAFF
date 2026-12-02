@@ -301,10 +301,35 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         return data||[];
     }
 
-    async function Dash(Typ,Col,Modo,Col2=null){ // Retorna Painel de Controle
-        const {data,error}=await supaBASE.rpc('dash',{typ:Typ,col:Col,modo:Modo,col2:Col2});
-        if(error)throw error; return data;
+
+    async function Dash(Typ,Col,Modo,Col2=null,Periodo={}){
+        const Meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+        const {Mes,Ano}=Periodo;
+        const mes=Mes==null?null:Meses.indexOf(Mes)+1;
+
+        if(Mes!=null&&!mes)throw Error('Mês inválido: '+Mes);
+
+        const {data,error}=await supaBASE.rpc('dash',{
+            typ:Typ,col:Col,modo:Modo,col2:Col2,
+            periodo:{ano:Ano??null,mes}
+        });
+        if(error)throw error;
+        return data;
     }
+
+    async function Get_Resumo(Periodo){
+        const Meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+        const {Mes,Ano}=Periodo;
+        const mes=Mes==null?null:Meses.indexOf(Mes)+1;
+        if(Mes!=null&&!mes)throw Error('Mês inválido: '+Mes);
+
+        const {data,error}=await supaBASE.rpc('dash_resumo',{
+            periodo:{ano:Ano??null,mes}
+        });
+        if(error)throw error;
+        return data;
+    }
+
     
     async function GetUnique(Typ,Col){
         const {data,error}=await supaBASE.rpc('valores_unicos',{tabela:Typ,colunas:Col});

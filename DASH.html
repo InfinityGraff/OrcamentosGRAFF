@@ -78,6 +78,10 @@
                             <div>Média Diária: <b class="MediaDia"></b><span class="ValorDia"></span></div>
                             <div>Média Mensal: <b class="MediaMes"></b><span class="ValorMes"></span></div>
                         </div>
+                        <div class="Ct gap w100">
+                            <canvas class="Grfc_Grad Grf Grf50"></canvas>
+                            <canvas class="Grfc_Arte Grf Grf50"></canvas>
+                        </div>
                         <div    class="ListaSERV w100 Ct gap"></div>
                         <canvas class="Grfc_Meses Grf Grf100"></canvas> <!--Gráfico de Unique Serviço por Mês "ContUniq"-->
                     </div>
@@ -91,13 +95,6 @@
                         </div>
                         <div class="CalHeat"></div>
                     </div>
-
-                    <div class="DashResumo Gap w100">
-                        <div class="Ct gap w100">
-                            <canvas class="Grfc_Grad Grf Grf50"></canvas>
-                            <canvas class="Grfc_Arte Grf Grf50"></canvas>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -108,21 +105,23 @@
     const Top3=obj=>Object.fromEntries(Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,4))
     function OrdDash(obj,desc=true){return Object.fromEntries(Object.entries(obj).sort((a,b)=>desc ? b[1]-a[1] : a[1]-b[1]));}
 
+    const Periodo = {Mes:'Setembro',Ano:2026}
+
     async function RfreshGrafic(){
-        const [Cont,Soma]=await Promise.all([Dash('SERV','Serv','ContUniq'),Dash('SERV','Serv','SomaUniq','Valr')]);
+        const [Cont,Soma]=await Promise.all([Dash('SERV','Serv','ContUniq',null,Periodo),Dash('SERV','Serv','SomaUniq','Valr',Periodo)]);
         const Dados=gGMix(OrdDash(Cont),Soma);
         Load_Grfc('Barra',$('.Grfc_Servs'),Dados                                                                                ,'Rank de Serviço'   ,{horizontal:false,valores:false,moeda:false,misto:true })
+        Load_Grfc('Pizza',$('.Grfc_PixAv'),gG(     OrdDash(await Dash('PGMT','Form','ContUniq', null ,Periodo)),'Tipos de Pagamento',1),'Tipos de Pagamento',{horizontal:false,valores:false,moeda:false,misto:false})
+        Load_Grfc('Barra',$('.Grfc_VPxAv'),gG(Top3(OrdDash(await Dash('PGMT','Form','SomaUniq','Valr',Periodo))),'Tipos de Pagamento',1),'Tipos de Pagamento',{horizontal:true ,valores:true ,moeda:true ,misto:false})
         Load_Grfc('Barra',$('.Grfc_Meses'),gG(             await Dash('SERV','Serv','ContMes' ,'Todos' ),'Cont Serv por mês' ,0),'Cont Serv por mês' ,{horizontal:false,valores:false,moeda:false,misto:false}) // pode ser 'Todos'
-        Load_Grfc('Pizza',$('.Grfc_PixAv'),gG(     OrdDash(await Dash('PGMT','Form','ContUniq'        )),'Tipos de Pagamento',1),'Tipos de Pagamento',{horizontal:false,valores:false,moeda:false,misto:false})
-        Load_Grfc('Barra',$('.Grfc_VPxAv'),gG(Top3(OrdDash(await Dash('PGMT','Form','SomaUniq','Valr'))),'Tipos de Pagamento',1),'Tipos de Pagamento',{horizontal:true ,valores:true ,moeda:true ,misto:false})
-        Inn('.ListaSERV',['Todos',...ObjKey(       OrdDash(await Dash('SERV','Serv','ContUniq'       )))].map(e=>`<p class="button PT" style="height:20px" onclick="RodaMes('${e}')">${e}</p>`).join(''))
+        Inn('.ListaSERV',['Todos',...ObjKey(       OrdDash(await Dash('SERV','Serv','ContUniq'               )))].map(e=>`<p class="button PT" style="height:20px" onclick="RodaMes('${e}')">${e}</p>`).join(''))
     }
     async function RodaMes(e){
         Load_Grfc('Barra',$('.Grfc_Meses'),gG(        await Dash('SERV','Serv','ContMes' ,e),'Cont Serv por mês'         ,0),'Cont Serv por mês',{horizontal:false,valores:false,moeda:false,misto:false}) // pode ser 'Todos'
     }
     async function RefreshResumo(Ano=2026){
-        const D=await Get_Resumo(Ano)
-
+        const D=await Get_Resumo(Periodo)
+        LOG(D.ValorDia,D.ValorMes)
         const BRL=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
         $('.MediaDia').textContent=Number(D.MediaDia).toLocaleString('pt-BR')
         $('.MediaMes').textContent=Number(D.MediaMes).toLocaleString('pt-BR')
@@ -147,11 +146,7 @@
     async function Get_Calendar(Serv='Todos',Ano=2026){
         const {data,error}=await supaBASE.rpc('dash_cal',{servico:Serv,ano:Ano}); if(error)throw error; return data||{};
     }
-    async function Get_Resumo(Ano=2026){
-        const {data,error}=await supaBASE.rpc('dash_resumo',{ano:Ano});
-        if(error)throw error;
-        return data;
-    }
+
     
     function RenderCalHeat(Div,Dados,Ano){
         const CalSemana = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']
