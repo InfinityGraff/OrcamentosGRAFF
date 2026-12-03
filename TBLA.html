@@ -808,8 +808,8 @@
 </style>
 
 <script>
-    function FocoImg(Id){ // mostrar a imagem grande ao clicar na Linha da Grade
-        
+    function FocoImg(Typ,Id){ // mostrar a imagem grande ao clicar na Linha da Grade
+        if(Typ!='GRAD'){return}
         const row = JJ['GRAD'][Id]
         const img = row.ImgU
         const src = 
