@@ -801,6 +801,29 @@
     </div>
 </body>
 
+<style>
+    .FocoImg{position:fixed;top:0;right:0;width:40%;height:100%;background:#17171d;z-index:9999;display:flex;flex-direction:column;align-items:center;box-shadow:-5px 0 20px #0005;cursor:pointer;}
+    .FocoImg span{padding:10px;color:white;font-size:18px;font-weight:bold;}
+    .FocoImg img{width:100%;min-height:0;flex:1;object-fit:contain;}
+</style>
+
+<script>
+    function FocoImg(Id){ // mostrar a imagem grande ao clicar na Linha da Grade
+        
+        const row = JJ['GRAD'][Id]
+        const img = row.ImgU
+        const src = 
+
+        document.querySelector('.FocoImg')?.remove()
+        document.body.insertAdjacentHTML('beforeend',`
+            <div class="FocoImg" onclick="this.remove()">
+                <span>${Id}</span>
+                <img src="${BASE_URL}/${img}">
+            </div>
+        `)
+    }
+</script>
+
 <script> // Int
     Onloads('body') ; Get_User()
 
