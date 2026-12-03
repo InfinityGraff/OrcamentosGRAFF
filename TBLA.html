@@ -744,7 +744,7 @@
 
     //if(carregado.includes(Typ) && Filt==null){return} ; carregado.push(Typ)
     async function GetTable(Typ,Filt,Exessao){
-        const FBase = {PDDS:FiltMesS(['Novembro'],2026),
+        const FBase = {PDDS:FiltMesS(['Dezembro'],2026),
                        CLNT:{relation:'PDDS',where:{field:'Id',op:'notnull'}}}
         const Filtr = Filt==='Vazio'?null:(Filt??FBase[Typ]??null)
         const data  = await SB_GETT(Typ,Filtr)
