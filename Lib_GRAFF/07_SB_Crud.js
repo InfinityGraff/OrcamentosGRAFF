@@ -151,8 +151,8 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
 
         Btn.disabled=true;Btn.textContent='...'
 
-        let Src=`${Past}/${Nome}.${SVG?'svg':'webp'}`,error
-
+        let Src=`${Past}/${Nome.replace('.webp','')}.${SVG?'svg':'webp'}`,error
+        LOG('Socado',Src)
         try{
             if(SVG){
                 error=await Sb_UPLOAD(File,Src,true)
