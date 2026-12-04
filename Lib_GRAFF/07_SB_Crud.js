@@ -4,23 +4,22 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
     const _par   =s=>(([Ty,Id,Cl,Tm,Bj,Sc]) => ({Ty,Id,Cl,Tm,Bj:_Bol(Bj),Sc:_Bol(Sc)}))(s.split('-'))
     const d_r    =e=>_par(typeof e == "string" ? e : e.dataset.r)
     const d_R    =e=>     typeof e == "string" ? e : e.dataset.r
-    const RR     =(r)=>$$(`td${(isArr(r)?r:[r]).map(k=>`[data-r*="${k}"]`).join('')}`)
-    const rr     =(r)=> $(`td${(isArr(r)?r:[r]).map(k=>`[data-r*="${k}"]`).join('')}`)
-    const $r     =(...arr)=>{const K=arr.filter(v=>v!=null&&v!=="").join('-') ; return K ? $(`[data-r="${K}"]`) : null} // da pra simplificar esta Limpeza
-    const Rx7    =(...arr)=>`.P-P${(arr).map(k=>`[data-r*="${k}"]`).join('')}` // nem todos tem .P-P isso pode dar BO depois
-    const Rx8    =(...arr)=>    `${(arr).map(k=>`[data-r*="${k}"]`).join('')}` // esse é pra usar em Tfoot justamente pq ele não tem .P-P
-    const __tr   =e=>e.closest('[class^="tr-"]')
     const PrePos =(div,Clone,Ps)=>Ps == "<" ? After(div,Clone) : Befor(div,Clone)
     const SELE   =(ev,Eu)=>{ev.preventDefault() ; Tog(Eu,'SEL')}
     const ClnObjs=(obj,bs)=>CleanObj(Object.fromEntries(ObjEtr(obj).filter(([k])=>{const r = bs[k] ; return r && r[1] !== 'I' && r[0] !== 'X' && r[1] !== 'A'})))
-    const MyEval =(Stg,e)=>Function('e',`return ${Stg}`)(e) // chamar o Eval
     const BSJsn  =(Typ,Col)=>BS[Typ].Json[Col]
     const BsJs   =(Typ,Col,Mod)=>BSJsn(Typ,Col)[Mod] // Acessar o Json do BS
-    const OjKy   =Typ=>ObjKey(BS[Typ].Json)
     const Foto   =U=>`${BASE_URL}User/${U}.webp?v=${Date.now()}`
     const Eximg  =["jpg","jpeg","png","gif","webp","svg"]
     const src20  = '?width=20&resize=contain'
     const TrcFih2 = (e, showChild) =>{ Rmv(showChild,'NONE') ; Filh(Pai(e)).forEach(f => (f === e ? None(f) : (showChild ? (f === showChild ? Show(f) : None(f)) : Show(f)))) || (showChild && showChild.focus())} ; // GAMBIARRA
+    function RenderSVVG(td){Inn($('span',td),Nm($('svg.P-P',td)))}//(GAMBIARRA) (Outras Formas de Exibir Bandeijas) isso talvez deva entrar em (BjIN)
+    // OBSOLETOS - Provavelmente Excluir
+        //const RR     =(r)=>$$(`td${(isArr(r)?r:[r]).map(k=>`[data-r*="${k}"]`).join('')}`)
+        //const rr     =(r)=> $(`td${(isArr(r)?r:[r]).map(k=>`[data-r*="${k}"]`).join('')}`)
+        //const $r     =(...arr)=>{const K=arr.filter(v=>v!=null&&v!=="").join('-') ; return K ? $(`[data-r="${K}"]`) : null} // da pra simplificar esta Limpeza
+        //const MyEval =(Stg,e)=>Function('e',`return ${Stg}`)(e) // chamar o Eval
+        //const OjKy   =Typ=>ObjKey(BS[Typ].Json)
 
     function fazJJJ(Typ,dados,Unico){
         const Tabelas=['Pdds','Serv','Pgmt','Clnt','Grad','GrdG','Arte','OS','Uber']
@@ -57,12 +56,6 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         }
     }
 
-    function ReOpt(Sel,arr){ // arr = valores Disponiveis (precisa ser no DOM) (✔️ SB agora disponível)
-        if(arr.length==1)         {EditCell(Sel,arr[0])} // Troca pra o Unico option, se Tiver
-        if(!arr.includes(Nm(Sel))){EditCell(Sel,""    )} // se o valor atual não Existir dar valor "Vazio"
-        setTimeout(()=>{$$('option',Sel).forEach(o=>{Add_N(o);if(arr.includes(o.value)){Rmv_N(o)}})},500) // Ocultar os Options Ausentes
-    }
-
     function VAL(e){
         const R = d_r(e)
         const val = 
@@ -77,24 +70,13 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         return val
     }
 
-    function DarVAL(e,V){
-        const R = d_r(e)
-        if(['Edit','Fixo'  ].includes(R.Tm)){Nm(e,V)       ; Inn(e,V)}
-        if(['Slct'         ].includes(R.Tm)){Nm(e,V)       ; e.value = V}
-        if(['Auto'         ].includes(R.Tm)){Nm(e,Num(V))  ; Inn(e,V)}
-        if(['Mdds'         ].includes(R.Tm)){Nm(e,Num(V))  ; Inn(e,V?Cm(V):'')}
-        if(['Valr','Sync'  ].includes(R.Tm)){Nm(e,V==''?'':Num(V)) ; Inn(e,V==''?'':RS(V))}
-        if(['Data','Link','Ssvg','Imgs','Chek'].includes(R.Tm)){Inn(Pai(e),Tm_Tm[R.Tm](V,e.dataset.r))} // Parece q Sugg n existe mais
-    }
-
 //===========================TEMPLATE===========================
-    function RenderSVVG(td){Inn($('span',td),Nm($('svg.P-P',td)))}//(GAMBIARRA) (Outras Formas de Exibir Bandeijas) isso talvez deva entrar em (BjIN)
+    
     const IcnEtp=Etp=>{
         if(!Etp){return ''}
         return `<div class="Rltv" onclick="ShowBndj(_td(this));RenderSVVG(_td(this))" style="fill:rgb(${Etp.Dark})">${SVGEtapas[Etp.Stts]}</div>
                 <div class="BndjTBL MySelect BNdj Abslt none Cl"><a>${SVG.Ponta}</a><span class="Cl"></span></div>`
     }
-
     const IcnEtp2=Etp=>{
         if(!Etp){return ''}
         return `<div class="Rltv" onclick="ShowBndj(_td(this));RenderSVVG(_td(this))" style="fill:${CorSttsGRAD[Etp.Resta]}">${SVGEtapas["OK"]}</div>
@@ -106,36 +88,29 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         const m=Rgx.exec(t); if(!m)return t; const i=m.index,f=i+m[0].length
         return t.slice(0,i)+`<strong>${t.slice(i,f)}</strong>`+t.slice(f)
     }
-    function Destak(j,R){ // Pintar o Destak
+    function Destak(j,R){ // Pintar o Destaque da Linha de acordo com o Status do Registro
         if(!j.Stts){return ''}
         return BSJsn(d_r(R).Ty,d_r(R).Cl).CLS.includes('Destk') ? `style="background:rgb(${j.Stts.Dark});color:${j.Stts.Texto}"` : ''
     }
-
     const Tm_Tm = {
         Lixo:(e,R,Rgx  )=>`<img      data-R="${R}" name="${e}" class="P-P PT HOV"  onclick="SB_RmvROW(this,'${d_r(R).Ty}','${d_r(R).Id}')" src="./CrudSB/Lixo.webp">`,
         Fixo:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" >${GrifTxt(e,Rgx)}</p>`,
         Ssvg:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" ></p>${IcnEtp(e)}`,
         Svg2:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" ></p>${IcnEtp2(e)}`,
-        Auto:(e,R,Rgx,j)=>`<p        data-R="${R}" name="${e}" class="P-P Ct PT" onclick="CtrlSoma(this)" ${Destak(j,R)}>${GrifTxt(e?RS(e):'-',Rgx)}</p>`,
-        
+        Auto:(e,R,Rgx,j)=>`<p        data-R="${R}" name="${e}" class="P-P Ct PT" onclick="CtrlSoma(this)" ${Destak(j,R)}>${GrifTxt(e?RS(e):'-',Rgx)}</p>`,       
           RS:(e,R,Rgx,j)=>`<p        data-R="${R}" name="${e}" class="P-P Ct PT" onclick="CtrlSoma(this)" ${Destak(j,R)}>${GrifTxt(e==0?'-':RS(e),Rgx)}</p>`,
-
         Edit:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" contenteditable onkeydown="EntBlr(this)" onblur="DTV(this);EditCell(this)" oncontextmenu="SELE(event,this)" onfocus="ATV(this)">${GrifTxt(e,Rgx)}</p>`,
         Valr:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" contenteditable onkeydown="EntBlr(this)" onblur="DTV(this);EditCell(this)" oncontextmenu="SELE(event,this)" onfocus="ATV(this);CurAll(this)" oninput="Mask.RS(this) ">${GrifTxt(e?RS(e):'R$ -',Rgx)}</p>`,
         Mdds:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" contenteditable onkeydown="EntBlr(this)" onblur="DTV(this);EditCell(this)" oncontextmenu="SELE(event,this)" onfocus="ATV(this);CurAll(this)" oninput="Mask.Num(this)">${GrifTxt(e?Cm(e):''    ,Rgx)}</p>`,
-        Text:(e,R,Rgx  )=>`<textarea data-R="${R}" name="${e}" class="P-P Ct" onclick="!this.closest('.FModal') && MODAL(Inn(Pai(this)))" onkeydown="EntBlr(this)" onblur="DTV(this);EditCell(this)" oncontextmenu="SELE(event,this)" onfocus="ATV(this)">${e}</textarea>`, // só deve entrar no Modal TextArea se der 2 Clicks
-        Imgs:(e,R,Rgx  )=>`<img      data-R="${R}" name="${e}" class="P-P"    loading="lazy" draggable="false" src="${e?e.includes('.svg')?`${BASE_URL}${e.replace('Arte/','LowSVG/').replace('.svg','.webp')}`:`${BASE_URL2}${e}${src20}`:`./CrudSB/Upld.webp`}" onclick="AbrirImg(this,'${R}','${e}')">`,
-        
-        ImgG:(e,R,Rgx  )=>`<img      data-R="${R}" name="${e}" class="P-P"    loading="lazy" draggable="false" src="${e?`${BASE_URL2}Grd2/${e}${src20}`:`./CrudSB/Upld.webp`}" onclick="AbrirImg(this,'${R}','${e}')">`,
-        
+        Text:(e,R,Rgx  )=>`<textarea data-R="${R}" name="${e}" class="P-P Ct" onclick="!this.closest('.FModal') && MODAL(Inn(Pai(this)))" onkeydown="EntBlr(this)" onblur="DTV(this);EditCell(this)" oncontextmenu="SELE(event,this)" onfocus="ATV(this)">${e}</textarea>`, // só deve entrar no Modal TextArea se der 2 Clicks        
+        Imgs:(e,R,Rgx  )=>`<img      data-R="${R}" name="${e}" class="P-P"    loading="lazy" draggable="false" src="${e?e.includes('.svg')?`${BASE_URL}${e.replace('Arte/','LowSVG/').replace('.svg','.webp')}`:`${BASE_URL2}${e}${src20}`:`./CrudSB/Upld.webp`}" onclick="MODAL(AbrirImg(this,'${R}','${e}'))">`,       
         Chek:(e,R,Rgx  )=>`<input    data-R="${R}" name="${e}" class="P-P Ct" onchange="EditCell(this)" type="checkbox" ${ArrBolean(e)?'checked':Bool(e)?'checked':''}>`,
         Slct:(e,R,Rgx  )=>`<select   data-R="${R}" name="${e}" class="P-P Ct" onchange="EditCell(this)">${Tm_Opt(O[BsJs(d_r(R).Ty,d_r(R).Cl,'TH').split('-')[1]]||[],e)}</select>`,
         MySl:(e,R,Rgx   )=>`${Tm_Select2(e,R,ObjKey(Buxa),'Tipo')}`,
         MySl3:(e,R,Rgx,j)=>`${Tm_Select2(e,R,Buxa[j.Serv]|| [""])}`,
         Data:(e,R,Rgx  )=>`<p class="P-P Ct h100" name="${e?YMD(e):e}" onclick="TrcFih2(this,$('input',Pai(this)))">${BrevData(e?DMY(e):e||'')}</p><input type="date" data-R="${R}" class="NONE" value="${e?YMD(e):e}" onchange="EditCell(this)" onblur="Inn($('p',Pai(this)),YMD(this.value));TrcFih2(this,$('p',Pai(this)))">`,
-        //Data:(e,R,Rgx  )=>`<div class="Ct"><div class="Rltv"><input style="width:90px" placeholder="-" data-R="${R}" class="P-P"  name="${e}" value="${e?BrevData(DMY(e)):e}"  onchange="EditCell(this)" onclick="Calendario(this,$('.calendar',Pai(this)));ShowBndj(_td(this))"><div class="Box1 calendar BNdj Abslt Cl none"></div></div></div>`,
-        
         OKAY:(e,R,Rgx  )=>['Add','Rmv'].map(E=>`<img data-R="${R}" class="P-P PT HOV" name="${e}" onclick="LinkaR(this,'${E=='Rmv'?'null':d_r(R).Id}')" src="./CrudSB/${E}Link.webp">`).join(''),
+        Bndj:(e,R)=>Tm_Bndj(R,getArr(e)),
         Link:(e,R,Rgx  )=>{
             const Place = d_r(R).Cl
             return e!=''? Tm_Bndj(R,getArr(e))
@@ -149,126 +124,117 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
                         <button onclick="SB_Link(this,Vll($('input',Pai(this))),'${R}')">Adicionar +</button>
                     </div>
                 </div>`
-        },// onkeydown="KeyEntr(()=>NewLink('${TYP2[0]}',this))"
-
-        Slc2:(e,R)=>`MySelect()`,
-        Bndj:(e,R)=>Tm_Bndj(R,getArr(e)),
-        BjIn:(e,R)=>Tm_Bndj(R,getArr(e)),
-        Lnk2:(e,R)=>Tm_Bndj(R,getArr(e)),
+        },
     }
-    const CSS_Stts  =e=>{if(TemKey(e,'Stts') && IsObj(e.Stts)){return `style="background:${e.Stts.BkPcy};color:${e.Stts.TxPcy}"`}else{return ''}}
-    const CSS_Stts2 =e=>{if(TemKey(e,'Sttts') && IsObj(e.Sttts)){return `style="background:${e.Sttts.BkPcy};color:${e.Sttts.TxPcy}"`}else{return ''}} // GAMBIARRA
-    const CSS_Stts3 =e=>{return `style="background:${e};color:black"`} // GAMBIARRA
-    
+    const CSS_STTS  =(Typ,j)=>{ //Corrigir esta Gambiarra e Encurtar isso tudo pra uma coisa só
+        const CSS_  =(e,col)=>{if(TemKey(e,col) && IsObj(e[col])){return `style="background:${e[col].BkPcy};color:${e[col].TxPcy}"`}else{return ''}}
+        //const CSS_Stts2 =(e,col)=>{if(TemKey(e,'Sttts') && IsObj(e['Sttts'])){return `style="background:${e['Sttts'].BkPcy};color:${e['Sttts'].TxPcy}"`}else{return ''}}
+        const CSS_Stts3 =e=>{return `style="background:${e};color:black"`}
+        return Typ=='GRAD' ? CSS_Stts3(CorSttsGRAD2[j?.Stts?.Resta])
+             : Typ=='ARTE' ? CSS_(j,'Sttts')
+             :               CSS_(j,'Stts')
+    }
     const Tm_Sklt   =Typ=>For(16).map(()=>`<tr>${For(10).map(()=>`<td><div class="Sklt"></div></td>`).join('')}</tr>`).join('') // Esqueleto
-    const Tm_R      =(Typ,Id,Col)=>`${Typ}-${Id}-${Col}-${BSJsn(Typ,Col)?.TM}-_-_` // esses 2 Ultimos _-_ acho q ja da pra remover
+    const Tm_R      =(Typ,Id,Col )=>`${Typ}-${Id}-${Col}-${BSJsn(Typ,Col)?.TM}-_-_` // esses 2 Ultimos _-_ acho q ja da pra remover
     const Tm_Td     =(Typ,Id,Col,Val,x,Rgx,j)=>{const _R=Tm_R(Typ,Id,Col) ; if(Id=='--'){return ''} ; return `<td class="${BSJsn(Typ,Col)?.CLS} Rltv ${NoneGrup(Typ,Col,j.Grup)}" ${ColSpan(Typ,Col,j.Grup)} style="grid-area:${ABC[x]}" onclick="FocoImg('${Typ}','${j.Id}')">${Tm_Tm[d_r(_R).Tm](Val,_R,Rgx,j)}</td>`}
-    const Tm_Tr     =(Typ,Arr,Rgx)=>Arr.map(j=> j ? `<tr class="tr-${j.Id}" ${Typ=='GRAD'?CSS_Stts3(CorSttsGRAD2[j?.Stts?.Resta]):Typ=='ARTE'?CSS_Stts2(j):CSS_Stts(j)}>${OrdCols(j,BS[Typ].Orden).map(([Col,Val],x)=>Tm_Td(Typ,j.Id,Col,Val,x,Rgx,j)).join('')}</tr>`:'').join('')
+    const Tm_Tr     =(Typ,Arr,Rgx)=>Arr.map(j=> j ? `<tr class="tr-${j.Id}" ${CSS_STTS(Typ,j)}>${OrdCols(j,BS[Typ].Orden).map(([Col,Val],x)=>Tm_Td(Typ,j.Id,Col,Val,x,Rgx,j)).join('')}</tr>`:'').join('')
     const Tm_tdFoot =(Typ,Arr    )=>Arr.map(col=> `<td data-R="${Tm_R(Typ,'Foot',col)}" class="Rltv ${BSJsn(Typ,col)?.CLS.includes('none')?'none':''}"></td>`).join('')
     const Tm_tbody  =(Typ,Arr,Rgx)=>Inn($(`#H_${Typ} > tbody`),Tm_Tr(Typ,Arr||J[Typ],Rgx))
 
 //===========================IMAGENS===========================
 
-    function SellFilesIMG(Inpt){const file = Inpt.files[0] ; $('img',Pai(Pai(Inpt))).src = URL.createObjectURL(file) ; $('span',Pai(Inpt)).textContent = file.name} // Fazer isso Ficar imbutido dentro da Função do input Files
+    async function ImgUPP(Btn,Div,Past,Nome,R){
+        const [Typ,Id,Col]=R.split('-')
+        const File=Div._svg
+        const SVG=!!File
+        if(!SVG&&!Div._img)return
 
-    async function ImgLowQuality(src,mod='Low'){
-        const CFG = {Low: { w: 35,  h: 17,  q: 0.3 },
-                     Med: { w: 300, h: 300, q: 0.7 },
-                     HD:  { w: null, h: null, q: 0.9 } /*tamanho real*/};
-        const cfg = CFG[mod] || CFG.Low;
-        return new Promise(res => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => {
-                const r = (cfg.w && cfg.h) ? Math.min(cfg.w / img.width, cfg.h / img.height, 1) : 1; // HD → escala real
-                const canvas = document.createElement('canvas');
-                canvas.width  = img.width  * r; ; canvas.height = img.height * r;
-                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                res(canvas.toDataURL('image/webp', cfg.q));
-            };img.onerror = () => res(null) ; img.src = src;
-        });
+        Btn.disabled=true;Btn.textContent='...'
+
+        let Src=`${Past}/${Nome}.${SVG?'svg':'webp'}`,error
+
+        try{
+            if(SVG){
+                error=await Sb_UPLOAD(File,Src,true)
+                if(!error){
+                    const url=URL.createObjectURL(File)
+                    try{
+                        const Low=await fetch(await ImgLowQuality(url,'Low')).then(r=>r.blob())
+                        error=await Sb_UPLOAD(Low,`LowSVG/${Nome}.webp`,true)
+                    }finally{URL.revokeObjectURL(url)}
+                }
+            }else{
+                error=await Sb_UPLOAD(await TratarPrint(Div._img,.7),Src,true)
+            }
+
+            if(!error)await Sb_EDIT(Typ,Id,{[Col]:Src})
+        }catch(e){error=e;console.error(e)}
+
+        Btn.disabled=false;Btn.textContent=error?'Erro':'Enviado ✓'
     }
 
-    async function ImgUPP(File,Past,Nome,R){
-        const _R  = d_r(R)
-        const Ext = RxExt(File.name)
-        const src = URL.createObjectURL(File)
-        if(Eximg.includes(Ext)){
-            if(Ext=='svg'){Sb_UPLOAD(supaBASE,File,`${Past}/${Nome}.svg`,true)
-                           Sb_UPLOAD(supaBASE,await fetch(await ImgLowQuality(src,'Low')).then(r=>r.blob()),`LowSVG/${Nome}.webp`,true)
-                             Sb_EDIT(_R.Ty,_R.Id,{[_R.Cl]:`${Past}/${Nome}.svg`})
-            }else{         Sb_UPLOAD(supaBASE,await fetch(await ImgLowQuality(src,'HD')).then(r=>r.blob()),`${Past}/${Nome}.webp`,true)
-                             Sb_EDIT(_R.Ty,_R.Id,{[_R.Cl]:`${Past}/${Nome}.webp`})
-        }
-        }else{LOG('não é nem Img nem Svg!')}
-    }
-    
     function AbrirImg(img,R,Nome){
-        const _R   = d_r(R)
-        const X    = Nome ? 'Plc' : 'Up'
-        const W    = img.naturalWidth > img.naturalHeight
-        const ObjPast={
-            ARTE_Img: 'Arte',
-            SERV_Foto:'Foto',
-        }
-        const [Past,nome] = Nome ? Nome.split('/') : [ObjPast[`${_R.Ty}_${_R.Cl}`],`${_R.Id}`]
-        
-        MODAL(`<div class="MdalIMG ${W?'Cl':'Ct'}">
-                    <img src="${BASE_URL}${Past}/${nome}">
-                    <div class="casusa Cl ${W?'w100':'h100'}">
-                        <p>Nome: ${Past}/${nome}</p><p>Id: ${_R.Id}</p>
-                        <input type="file" class="w80" onchange="SelectFiles(this,SellFilesIMG)" accept="image/*">
-                        <button onclick="XModal(this);ImgUPP($('input',Pai(this)).files[0],'${Past}','${nome}','${R}')">${Nome?'Trocar Imagem':'Enviar'}</button>
-                    </div>
-                <div>`)
-        if(X=='Up'){$('.MdalIMG input').click()}
+        const [Typ,Id,Col] = R.split('-')
+        const [Past,nome] = Nome ? Nome.split('/') : [ObjPast[`${Typ}_${Col}`],`${Id}`]
+        const Clos = `this.closest('.Print_Img')`
+
+        return `<div class="MdalIMG Print_Img Cl Gap" tabindex="-1" onpaste="ColarPrint(event,this)">
+            <div class="Ct"> <p>Nome: ${Past}/${nome}</p><p>Id: ${Id}</p> </div>
+            <img src="${BASE_URL}${Past}/${nome}">
+
+            <div class="Print_Drop" onclick="${Clos}.focus()" ondblclick="$('input',this).click()"
+            ondragover="event.preventDefault();this.classList.add('Drag')" ondragleave="if(!this.contains(event.relatedTarget))this.classList.remove('Drag')" ondrop="DropIMG(event,this)">
+                <span>＋<br>Arraste ou cole uma imagem<br>Duplo clique para selecionar</span>
+                <canvas></canvas>
+                <input type="file" onchange="SellFilesIMG(this.files[0],${Clos})" accept="image/*">
+            </div>
+
+            <div class="casusa Ct gap">
+                <button onclick="Cropar(     ${Clos}                           )">Cropar</button>
+                <button onclick="ImgUPP(this,${Clos},'${Past}','${nome}','${R}')">${Nome?'Trocar Imagem':'Enviar Imagem'}</button>
+            </div>  
+        </div>`
     }
 
-    async function FileUP(Inpt,Nome,R){
-        //const _R=d_r(R),PP=$(`table ${Rx7(`${_R.Id}-${_R.Cl}`)}`)
+    function DropIMG(e,Eu){
+        e.preventDefault();Eu.classList.remove('Drag')
+        const Div=Eu.closest('.Print_Img')
+        Div.focus()
+        return SellFilesIMG(e.dataTransfer.files[0],Div)
+    }
+
+    async function SellFilesIMG(File,Div){
+        if(!File||!File.type.startsWith('image/'))return
+        if(RxExt(File.name)!='svg')return ColarPrint(File,Div)
+
+        const url=URL.createObjectURL(File),im=new Image()
+        try{
+            im.src=url;await im.decode()
+            await ColarPrint(await createImageBitmap(im),Div)
+            Div._svg=File
+        }finally{URL.revokeObjectURL(url)}
+    }
+
+    async function Sb_UPLOAD(file,nome,Upst){ // Upst true e false Permitir ou n Subistituir Img
+        let {error} = await supaBASE.storage.from('uploads').upload(nome,file,{upsert:Upst}) 
+        if  (error) {ERR("Erro no upload:", error.message) ; alert("Erro ao enviar: "+error.message)}
+        else{LOG('✔️ Arquivo enviado!',nome)}
+        return error
+    }
+
+    async function Sb_UP_File(Inpt,Nome){ // Enviar Varios Arquivos (Inpt = input type=file, Nome = Nome do arquivo sem extensão)
         for(let i=0;i<Inpt.files.length;i++){
             const f=Inpt.files[i],Ext=RxExt(f.name),NomeFinal=`${Nome}_${i}`
             J.ARQS ??= {}
             J.ARQS[NomeFinal]=f.name
-            Sb_UPLOAD(supaBASE,f,`Files/${NomeFinal}.${Ext}`,true)
+            Sb_UPLOAD(f,`Files/${NomeFinal}.${Ext}`,true)
         }
     }
 
-    async function Sb_UPLOAD(SB,file,nome,Upst){ // Upst true e false Permitir ou n Subistituir Img
-        let {error} = await SB.storage.from('uploads').upload(nome,file,{upsert:Upst}) 
-        if  (error) {ERR("Erro no upload:", error.message) ; alert("Erro ao enviar: "+error.message)}
-        else{LOG('✔️ Arquivo enviado!',nome)}
-    }
-
-    async function Sb_DELIMG(SB,nome){
-        const paths = ['Img','Med','Low'].map(p=>`${p}/${nome}`)
-        let {error} = await SB.storage.from('uploads').remove(paths)
+    async function Sb_DEL_IMG(src){ // não to usando por enquanto, mas é bom ter
+        let {error} = await supaBASE.storage.from('uploads').remove(`${p}/${src}`)
         if  (error) {ERR("Erro ao excluir:",error.message) ; alert("Erro ao excluir: "+error.message)}
-        else {LOG('🗑️ Arquivos excluído! Img,Med,Low',nome)}
-    }
-
-    async function SB_RENAMEIMGS(){ // Renomear lista de imagens
-        let offset=0, files=[];
-        while(true){
-            const { data, error } = await supaBASE.storage.from('uploads').list('Low',{
-                limit:1000,
-                offset
-            });
-            if(error) return console.log(error);
-            if(!data.length) break;
-            files.push(...data);
-            offset+=1000;
-        }
-        LOG(files.length);
-        for(const f of files){
-            if(f.name.startsWith('ARTE_')){
-                const novo=f.name.replace('ARTE_','');
-                const {error}=await supaBASE.storage.from('uploads').move(`Low/${f.name}`,`LowSVG/${novo}`);
-                if(error) console.log('Erro:',f.name,error);
-                else console.log(`${f.name} → ${novo}`);
-            }
-        }
-        console.log('Concluído!');
+        else {LOG('🗑️ Arquivos excluído!',src)}
     }
 
 //===========================LINK===========================
@@ -301,7 +267,6 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         return data||[];
     }
 
-
     async function Dash(Typ,Col,Modo,Col2=null,Periodo={}){
         const Meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
         const {Mes,Ano}=Periodo;
@@ -329,7 +294,6 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         if(error)throw error;
         return data;
     }
-
     
     async function GetUnique(Typ,Col){
         const {data,error}=await supaBASE.rpc('valores_unicos',{tabela:Typ,colunas:Col});
@@ -468,7 +432,6 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
     async function SB_Get_Filt (Typ,col){
         const {data      } = await supaBASE.rpc('get_unique_col',{t:Typ,c:col}) ; FF[`${Typ}${col}`]=data
     }
-    
     async function Provavel_Grad(tabela,Id,Forn,Descrip){
         const {data,error} = await supaBASE.rpc('provavel_grad',{tabela, id:Id, forn:Forn, descrip:Descrip});
         if(error) throw error;return data;

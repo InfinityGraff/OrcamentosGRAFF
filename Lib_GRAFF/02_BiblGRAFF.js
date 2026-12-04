@@ -736,6 +736,104 @@ const ContFrq2=(a,k)=>Object.fromEntries(Object.entries(a.reduce((o,e)=>(e?.[k]?
 const IntrvlData=(arr,ini,fim)=>arr.filter(o=>{const d = o?.Data ; if(!d) return false ; const D = new Date(d) ; return !isNaN(D) && D >= new Date(ini) && D <= new Date(fim)})
 
 
+async function ImgLowQuality(src,mod='Low'){
+    const CFG = {Low: { w: 35,  h: 17,  q: 0.3 },
+                    Med: { w: 300, h: 300, q: 0.7 },
+                    HD:  { w: null, h: null, q: 0.9 } /*tamanho real*/};
+    const cfg = CFG[mod] || CFG.Low;
+    return new Promise(res => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            const r = (cfg.w && cfg.h) ? Math.min(cfg.w / img.width, cfg.h / img.height, 1) : 1; // HD → escala real
+            const canvas = document.createElement('canvas');
+            canvas.width  = img.width  * r; ; canvas.height = img.height * r;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            res(canvas.toDataURL('image/webp', cfg.q));
+        };img.onerror = () => res(null) ; img.src = src;
+    });
+}
 
+
+// ================= PAST PRINT ==================
+
+function PoseCur(e,c){
+    let r=c.getBoundingClientRect()
+    return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}
+}
+
+function CropInit(d){
+    let c=$('canvas',d),a
+    c.onmousedown=e=>a=PoseCur(e,c)
+    c.onmousemove=e=>{
+        if(!a)return
+        let b=PoseCur(e,c)
+        d._crop={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)}
+        DrawPrint(d)
+    }
+    c.onmouseup=c.onmouseleave=()=>a=null
+}
+
+function DrawPrint(d,box=1){
+    let c=$('canvas',d),x=Ctx(c),a=d._crop
+    x.clearRect(0,0,c.width,c.height);x.drawImage(d._img,0,0,c.width,c.height)
+    if(a&&box){x.strokeStyle='red';x.lineWidth=c.width/c.getBoundingClientRect().width;x.strokeRect(a.x,a.y,a.w,a.h)}
+}
+
+async function ColarPrint(e,Div){
+    let f=e instanceof Blob||e instanceof ImageBitmap?e:
+        [...e.clipboardData.items].find(x=>x.type.startsWith('image/'))?.getAsFile()
+    if(!Div||!f)return
+
+    let im=f instanceof ImageBitmap?f:await createImageBitmap(f)
+    let c=$('canvas',Div),x=Ctx(c)
+
+    c.width=im.width;c.height=im.height
+    x.drawImage(im,0,0)
+    Div._img?.close()
+    Div._img=im;Div._crop=null;Div._svg=null
+    CropInit(Div)
+}
+
+async function Cropar(d){
+    let a=d._crop,c=$('canvas',d)
+    if(!a||a.w<5||a.h<5)return
+    DrawPrint(d,0)
+    let t=Cnv(),x=Ctx(t);t.width=Math.round(a.w);t.height=Math.round(a.h)
+    x.drawImage(c,a.x,a.y,a.w,a.h,0,0,t.width,t.height)
+    d._img=await createImageBitmap(await BlobC(t,1));d._crop=null
+    c.width=t.width;c.height=t.height;Ctx(c).drawImage(d._img,0,0);CropInit(d)
+}
+
+async function ResolucaoReal(im){
+
+    function Detalhe(im,w,h){
+        let s=Math.min(1,500/Math.max(w,h)),W=Math.max(2,Math.round(w*s)),H=Math.max(2,Math.round(h*s)),c=Cnv(),x=Ctx(c)
+        c.width=W;c.height=H;x.imageSmoothingQuality='high';x.drawImage(im,0,0,im.width,im.height,0,0,W,H)
+        let d=x.getImageData(0,0,W,H).data,sum=0,n=0
+        for(let y=1;y<H;y++)for(let X=1;X<W;X++){
+            let i=(y*W+X)*4,l=i-4,t=i-W*4,a=(d[i]+d[i+1]+d[i+2])/3,b=(d[l]+d[l+1]+d[l+2])/3,z=(d[t]+d[t+1]+d[t+2])/3
+            sum+=Math.abs(a-b)+Math.abs(a-z);n+=2
+        }
+        return sum/n
+    }
+
+    let w=im.width,h=im.height;if(Math.max(w,h)<=1000)return[w,h]
+    let ant=Detalhe(im,w,h)
+    while(Math.max(w,h)>500){
+        let W=Math.round(w*.85),H=Math.round(h*.85),a=Detalhe(im,W,H)
+        if((ant-a)/Math.max(ant,1)>.07)break
+        w=W;h=H;ant=a
+    }
+    return[w,h]
+}
+
+async function TratarPrint(c,q=.7){
+    let [w,h]=await ResolucaoReal(c),t=Cnv(),x=Ctx(t)
+    t.width=w;t.height=h
+    x.imageSmoothingQuality='high'
+    x.drawImage(c,0,0,w,h)
+    return await BlobC(t,q)
+}
 
 

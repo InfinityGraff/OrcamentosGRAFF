@@ -34,11 +34,14 @@ const  Inn_ = (e,Stg)=>$(e).innerHTML+=Stg
 const   Src = (e,Stg)=>$(e).src = Stg
 const   Txt = e=>e.innerText.trim()
 const    Rx = arry=>FazArry(arry).map(e=>`[class*="${e}"]`).join('')
-const   _td =e=>e.tagName==='TD'?e:e.closest('td')
-const   _tr =e=>e.tagName==='TR'?e:e.closest('tr')
-const   _th =e=>e.tagName==='TH'?e:e.closest('th')
+const   _td =e=>e.tagName==='TD'   ?e:e.closest('td')
+const   _tr =e=>e.tagName==='TR'   ?e:e.closest('tr')
+const   _th =e=>e.tagName==='TH'   ?e:e.closest('th')
 const _table=e=>e.tagName==='TABLE'?e:e.closest('table')
 const _tbody=e=>e.tagName==='TBODY'?e:e.closest('tbody')
+const Cnv   =()=>document.createElement('canvas')
+const Ctx   =c=>c.getContext('2d')
+const BlobC =(c,q=.7)=>new Promise(r=>c.toBlob(r,'image/webp',q))
 const getClss   =(e,Stg)=>[...e.classList].find(c=>c.includes(Stg))   || null // pegar uma Element q a Class contem a String
 const getClssIN =(e,Stg)=>[...e.classList].find(e=>e.startsWith(Stg)) || null // pegar uma Element q a Class inicia com a String
 

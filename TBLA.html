@@ -39,7 +39,9 @@
     function Mk(Stts,c,Texto='white'){return {Stts,Cor:COR1[c],Dark:COR2[c],Texto,TxPcy:CorPacyy(COR1[c])}}
     function MoveMes(Eu,Dir){const Slc=$('select',Pai(Eu));Slc.selectedIndex=Math.max(1,Math.min(12,Slc.selectedIndex+Dir));Slc.dispatchEvent(new Event('change'))}
     const ExecSwith= (Pag,Typ)=>{Add_N($$(`#Pag_${Pag} .Slidde`)) ; Rmv_N($(`#Pag_${Pag} .Confy_${Typ}`)) ; GetTable(Typ)}
-    
+    const Rx7    =(...arr)=>`.P-P${(arr).map(k=>`[data-r*="${k}"]`).join('')}` // nem todos tem .P-P isso pode dar BO depois
+    const Rx8    =(...arr)=>    `${(arr).map(k=>`[data-r*="${k}"]`).join('')}` // esse é pra usar em Tfoot justamente pq ele não tem .P-P
+
         //const CtrlSoma =        Eu=>{Tog(Eu,'SelectSoma') ; const R = d_r(Eu) ; Inn(`.Somaa_${R.Ty}_${R.Cl}`,`${RS(SOMA($$(`${Rx7(R.Ty,R.Cl)}.SelectSoma`).map(e=>Nm(e))))}`)}
         //const RmvKeys  = (Obj,Arr)=>{const New={...Obj} ; Arr.forEach(Key=>{delete New[Key]}) ; return New}
         //function SaveConfig(e){LOG('SaveConfig')}
@@ -81,6 +83,15 @@
     .W50{width: 50px;}
     .laggg{min-width: 150px;}
     .BNdj .BN{display:none !important}
+
+    .Print_Drop{position:relative;min-width:0;min-height:150px;max-width:100%;border:2px dashed #777;border-radius:12px;background:#8881;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:.2s}
+    .Print_Drop:hover{border-color:#168cff;background:#168cff10}
+    .Print_Img:focus-within .Print_Drop{border-color:#168cff}
+    .Print_Drop canvas{display:block;position:relative;z-index:1;max-width:500px;max-height:400px;width:auto;height:auto;object-fit:contain}
+    .Print_Drop span{position:absolute;text-align:center;opacity:.6;pointer-events:none;font-size:13px}
+    .Print_Drop input{display:none}
+    .Print_Drop.Drag{border-color:#168cff;background:#168cff22;box-shadow:inset 0 0 15px #168cff22}
+    .Print_Img{outline:none;min-width:0;min-height:0}
 </style>
 
 <script> // BASE
@@ -103,6 +114,10 @@
             Entg:c=>Mk('Entregue' ,c),
             Ok  :c=>Mk('Concluído',c),
         }
+    }
+    const ObjPast={ // Pasta onde fica (Concatena tabela e Coluna)
+        ARTE_Img: 'Arte',
+        SERV_Foto:'Foto',
     }
 </script>
 
