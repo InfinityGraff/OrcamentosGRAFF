@@ -515,19 +515,20 @@
 
     async function SB_Link(Eu,Val,R,Escape){
         const [Typ,Id,Col] = R.split('-'),COL=AA(Col)
-        if(COL=='CLNT' && !Escape){
+
+        if(COL=='ARTE' && !Val){
+            const NewID = await SB_AddROW(COL,{})
+            await supaBASE.from(Typ).update({[Col]:NewID}).eq('Id',Id)
+        }else if(COL=='CLNT' && !Escape){
             if(!confirm(`${COL} ${Val} não existe.\nCriar Cliente agora?`)) return
             const NewID = await SB_AddROW(COL,{Clnt:Val})
             await supaBASE.from(Typ).update({[Col]:NewID}).eq('Id',Id)
-            LOG('Adicionou Novo Cliente')
         }else{
             const COLL = COL=='GRDG'?'GRAD':COL
-            LOG('Analisa',COLL)
             const Exs = await supaBASE.from(COLL).select('Id').eq('Id',Val).single() // Conferir se Existe
             if(!Exs.data){
-                //const TBLLA = {'GRAD':{Id:Val,OS:null,Uber:null}}
                 if(!confirm(`${COLL} ${Val} não existe.\nCriar agora?`)) return
-                await supaBASE.from(COLL).insert({Id:Val})
+                const {data,error} = await supaBASE.from("GRAD").insert({Id:Val}).select()
             }
             await supaBASE.from(Typ).update({[Col]:Val}).eq('Id',Id)
         }
