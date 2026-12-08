@@ -644,7 +644,7 @@
     async function RodaTable(Typ){
         const bs = BS[Typ]
         const data = await SB_GETT(Typ)
-        fazJJJ(Typ,data)
+        J[Typ] = AutoCOMP(Typ,data)
         Inn('.Div-Prod.ORCS',Tm_Prods(LISTPROD,'1'))
         Inn('.Div-Prod.OFST',Tm_Prods(LISTOFST,'2'))
         Inn('.Div-Prod.MANU',Tm_Prods(LISTMANU,'2'))

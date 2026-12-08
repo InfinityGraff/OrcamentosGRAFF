@@ -1,4 +1,4 @@
-const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
+const J={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
 
     const _Bol   =v=> v !== '_'
     const _par   =s=>(([Ty,Id,Cl,Tm,Bj,Sc]) => ({Ty,Id,Cl,Tm,Bj:_Bol(Bj),Sc:_Bol(Sc)}))(s.split('-'))
@@ -13,47 +13,31 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
     const Eximg  =["jpg","jpeg","png","gif","webp","svg"]
     const src20  = '?width=20&resize=contain'
     const TrcFih2 = (e, showChild) =>{ Rmv(showChild,'NONE') ; Filh(Pai(e)).forEach(f => (f === e ? None(f) : (showChild ? (f === showChild ? Show(f) : None(f)) : Show(f)))) || (showChild && showChild.focus())} ; // GAMBIARRA
-    function RenderSVVG(td){Inn($('span',td),Nm($('svg.P-P',td)))}//(GAMBIARRA) (Outras Formas de Exibir Bandeijas) isso talvez deva entrar em (BjIN)
+
+    function __NULL(obj){for(const k in obj){obj[k] ??= ""} return obj}
     // OBSOLETOS - Provavelmente Excluir
         //const RR     =(r)=>$$(`td${(isArr(r)?r:[r]).map(k=>`[data-r*="${k}"]`).join('')}`)
         //const rr     =(r)=> $(`td${(isArr(r)?r:[r]).map(k=>`[data-r*="${k}"]`).join('')}`)
         //const $r     =(...arr)=>{const K=arr.filter(v=>v!=null&&v!=="").join('-') ; return K ? $(`[data-r="${K}"]`) : null} // da pra simplificar esta Limpeza
         //const MyEval =(Stg,e)=>Function('e',`return ${Stg}`)(e) // chamar o Eval
         //const OjKy   =Typ=>ObjKey(BS[Typ].Json)
+    // 
 
-    function fazJJJ(Typ,dados,Unico){
-        const Tabelas=['Pdds','Serv','Pgmt','Clnt','Grad','GrdG','Arte','OS','Uber']
-        const Acc={}
-        const Norml=j=>{
-            if(!j||typeof j!='object'||isArr(j))return j
+    function AutoCOMP(Typ,Arr=J[Typ]){
+        const Norml=(j,Ty)=>{
+            if(!j||typeof j!='object')return j
+            if(isArr(j))return j.map(e=>Norml(e,Ty))
+            const FKs=BS[Ty]?.FK||[]
             for(const k in j){
-                let v=j[k]
-                if(Tabelas.includes(k)){
-                    if(v&&!isArr(v)&&typeof v=='object')v=[Norml(v)]
-                    else if(isArr(v))v=v.map(Norml)
-                    ;(Acc[k]??=[]).push(...(isArr(v)?v:[v]).filter(Boolean))
-                    j[k]=v
-                }else if(isArr(v))j[k]=v.map(Norml)
-                else if(v&&typeof v=='object')j[k]=Norml(v)
-                j[k]??=''
+                let Key=FKs.find(fk=>fk==k||AA(fk)==k)
+                Key=Key?AA(Key):null
+                if(Key=='GRDG')Key='GRAD' // Gambiarra
+                j[k]=Norml(j[k],Key)??''
             }
+            ObjKey(COMP?.[Ty]||{}).forEach(c=>{j[c]=COMP[Ty][c]?.(j)??''})
             return j
         }
-        const ArrtoOBJ=(arr,col)=>arr.reduce((acc,el)=>(acc[el[col]]=el,acc),{})
-        //const FKs = BS[Typ].FK
-        if(Unico){
-            dados.forEach(e=>{
-                const Novo = Norml(e)
-                const IDD  = Novo.Id
-                const i    = J[Typ].findIndex(x=>x.Id==IDD)
-                if(i!=-1)J[Typ][i] = Novo
-                JJ[Typ][IDD] = Novo
-            })
-        }else{
-            J[Typ]    = dados.map(e=>Norml(e,Acc))
-            JJ[Typ]   = ArrtoOBJ(J[Typ],'Id')
-            for(const col in Acc){JJJ[AA(col)]=Acc[col]}
-        }
+        return Norml(Arr,Typ)
     }
 
     function VAL(e){
@@ -71,17 +55,26 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
     }
 
 //===========================TEMPLATE===========================
-    
-    const IcnEtp=Etp=>{
+    function RenderSVVG(td,R){
+        const [Typ,Id,Col]=R.split('-')
+        const Row = J[Typ].find(j=>j.Id==Id)
+        LOG(Row.Stts)
+        if(Typ=='GRAD'){
+            Inn($('span',td),`<div class="Ct gap">${Row.Stts.oq.map(e=>`<div>${e}</div>`).join('')}</div>`)
+        }else{
+            Inn($('span',td),Row.Stts.Stts)
+        }
+    }
+
+    const IcnEtp=(Etp,R,GRAD)=>{
         if(!Etp){return ''}
-        return `<div class="Rltv" onclick="ShowBndj(_td(this));RenderSVVG(_td(this))" style="fill:rgb(${Etp.Dark})">${SVGEtapas[Etp.Stts]}</div>
+        const Status = GRAD ? `style="fill:${CorSttsGRAD[Etp.Resta]}">${SVGEtpsGRAD(Etp.Resta)}` 
+                            : `style="fill:rgb(${Etp.Dark})         ">${SVGEtapas[Etp.Stts]   }`
+
+        return `<div class="Rltv" onclick="ShowBndj(_td(this));RenderSVVG(_td(this),'${R}')" ${Status}</div>
                 <div class="BndjTBL MySelect BNdj Abslt none Cl"><a>${SVG.Ponta}</a><span class="Cl"></span></div>`
     }
-    const IcnEtp2=Etp=>{
-        if(!Etp){return ''}
-        return `<div class="Rltv" onclick="ShowBndj(_td(this));RenderSVVG(_td(this))" style="fill:${CorSttsGRAD[Etp.Resta]}">${SVGEtapas["OK"]}</div>
-                <div class="BndjTBL MySelect BNdj Abslt none Cl"><a>${SVG.Ponta}</a><span class="Cl"></span></div>`
-    }
+
     const GrifTxt=(t,Regex)=>{
         if(!Regex){return t} ; const [Rx,Aa,_C] = Regex
         const Rgx=new RegExp(_C?Rx:Acnto3(Rx),Aa?'':'i')
@@ -95,8 +88,8 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
     const Tm_Tm = {
         Lixo:(e,R,Rgx  )=>`<img      data-R="${R}" name="${e}" class="P-P PT HOV"  onclick="SB_RmvROW(this,'${d_r(R).Ty}','${d_r(R).Id}')" src="./CrudSB/Lixo.webp">`,
         Fixo:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" >${GrifTxt(e,Rgx)}</p>`,
-        Ssvg:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" ></p>${IcnEtp(e)}`,
-        Svg2:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" ></p>${IcnEtp2(e)}`,
+        Ssvg:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" ></p>${IcnEtp(e,R)}`,
+        Svg2:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" ></p>${IcnEtp(e,R,'GRAD')}`,
         Auto:(e,R,Rgx,j)=>`<p        data-R="${R}" name="${e}" class="P-P Ct PT" onclick="CtrlSoma(this)" ${Destak(j,R)}>${GrifTxt(e?RS(e):'-',Rgx)}</p>`,       
           RS:(e,R,Rgx,j)=>`<p        data-R="${R}" name="${e}" class="P-P Ct PT" onclick="CtrlSoma(this)" ${Destak(j,R)}>${GrifTxt(e==0?'-':RS(e),Rgx)}</p>`,
         Edit:(e,R,Rgx  )=>`<p        data-R="${R}" name="${e}" class="P-P Ct" contenteditable onkeydown="EntBlr(this)" onblur="DTV(this);EditCell(this)" oncontextmenu="SELE(event,this)" onfocus="ATV(this)">${GrifTxt(e,Rgx)}</p>`,
@@ -119,9 +112,9 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
                     <div class="BndjSUG MySelect BNdj Abslt none Cl">
                         <a>${SVG.Ponta}</a>
                         <input class="Stky" placeholder="${Place}" ${Place=='Clnt'?`oninput="Tm_Sugg(this,'${R}')"`:`onkeydown="KeyEntr(()=>Tm_Sugg(this,'${R}'))"`}>
-                        <span class="Sugg Cl"></span>
                         <button class="Mini" onclick="Prov_Grad('${d_r(R).Ty}','${d_r(R).Id}')">Provavel Grad</button>
                         <button onclick="SB_Link(this,Vll($('input',Pai(this))),'${R}')">Adicionar +</button>
+                        <span class="Sugg Cl"></span>
                     </div>
                 </div>`
         },
@@ -311,7 +304,7 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         if(['PDDS','CLNT','ARTE'].includes(Typ)){ // essas são Int8
             const {data,error}=await supaBASE.rpc('add_row',{tbl:Typ,dados:obj})
             LOG('datta',data,error)
-            __NULL(data)
+            //__NULL(data)
             AddRow_DOM(Typ,[data])
             RT_Add.add(`${Typ}_${data.Id}`) ; MyAlert(`SB_ADD(${Typ},${data.Id})`)
             return data.Id
@@ -337,7 +330,10 @@ const J={},JJ={},JJJ={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         const V = val == "" ? "" : val =='null' ? null : (val || VAL(e))
         if(V==Nm(e)){return} // não foi Aterado
         const R = d_r(e)
+        const [Typ,Id,Col]=e.dataset.r.split('-')
+        
         LOG(R.Ty,R.Id,{[R.Cl]:V})
+        LOG(Typ,Id,{[Col]:V})
         if(!RT){Sb_EDIT(R.Ty,R.Id,{[R.Cl]:V})}
     }
     async function Sb_EDIT(Typ,Id,Obj,Alert){ // ⭐⭐⭐⭐⭐

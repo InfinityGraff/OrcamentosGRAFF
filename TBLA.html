@@ -35,7 +35,6 @@
     const CopyFone = (Fone,Eu)=>LOG(Fone)
     const ArrDif   = (Arr=[],Arr2=[])=>Arr.filter(v=>!Arr2.includes(v)) // remove todos itens os que estão Arr2
     const ArrInt   = (Arr=[],Arr2=[])=>Arr.filter(v=>Arr2.includes(v))  // mantem apenas os que existe no Arr2
-    function __NULL(obj){for(const k in obj){obj[k] ??= ""} return obj}
     function Mk(Stts,c,Texto='white'){return {Stts,Cor:COR1[c],Dark:COR2[c],Texto,TxPcy:CorPacyy(COR1[c])}}
     function MoveMes(Eu,Dir){const Slc=$('select',Pai(Eu));Slc.selectedIndex=Math.max(1,Math.min(12,Slc.selectedIndex+Dir));Slc.dispatchEvent(new Event('change'))}
     const ExecSwith= (Pag,Typ)=>{Add_N($$(`#Pag_${Pag} .Slidde`)) ; Rmv_N($(`#Pag_${Pag} .Confy_${Typ}`)) ; GetTable(Typ)}
@@ -370,12 +369,26 @@
                 const dbrev = BSJsn(Typ,k).COL||k
                 const _None = e=>!$(`#H_${Typ} tr.tr-${e}`).classList.contains('none')
                 const All   = J[Typ].filter(e=>_None(e.Id)).map(e=>e[k]) //const All   = J[Typ].map(e=>e[k])
-                const JsCOl = {Clnt:'Clnt',Serv:'Serv',Pgmt:'Valr'}
-                const all   = v=='UnJs' ? JJJ[AA(k)]?.map(e=>e[JsCOl[k]]).filter(Boolean) : ['']
-                const SUM   = {PgPX:0,PgAV:0}
-                if(Typ=='PDDS' && k=='Pgmt'){JJJ['PGMT'].forEach(p=>{const v=p.Valr||0 ; if(p.Form=='Pix'){SUM.PgPX+=v} else if(p.Form=='Av' ){SUM.PgAV+=v}})}
+                
+                const SUM = {PgPX:0,PgAV:0}
+                if(Typ=='PDDS' && k=='Pgmt'){
+                    J[Typ].flatMap(j=>j.Pgmt??[]).forEach(p=>{
+                        const v=Number(p.Valr)||0
+                        if(p.Form=='Pix')SUM.PgPX+=v
+                        else if(p.Form=='Av')SUM.PgAV+=v
+                    })
+                }
+
+                const all = k=>{
+                    const JsCOl = {Clnt:'Clnt',Serv:'Serv',Pgmt:'Valr'}
+                    const colFK = JsCOl[k]
+                    return colFK
+                        ? J[Typ].flatMap(j=>(j[k]??[]).map(e=>e[colFK]))
+                        : J[Typ].map(j=>j[k])
+                }
+                
+                if(v=='UnJs'){Inn($(Rx8(Typ,'Foot',k)),Tm_BJFOOT(Typ,UniqAvnc(all(k)),dbrev))}
                 if(v=='Uniq'){Inn($(Rx8(Typ,'Foot',k)),Tm_BJFOOT(Typ,UniqAvnc(All),dbrev))}
-                if(v=='UnJs'){Inn($(Rx8(Typ,'Foot',k)),Tm_BJFOOT(Typ,UniqAvnc(all),dbrev))}
                 if(v=='AvPx'){Inn($(Rx8(Typ,'Foot',k)),`<div class="Cl"><div class="Ct">${Tm_RS(SUM.PgPX)}Pix</div><div class="Ct">${Tm_RS(SUM.PgAV)}Av </div></div>`)}
                 if(v=='Cont'){Inn($(Rx8(Typ,'Foot',k)),`<div class="TTfot noslt" onclick="">${  All.length  }</div>`)}
                 if(v=='Soma'){Inn($(Rx8(Typ,'Foot',k)),`<div class="TTfot noslt" onclick="">${RS_(SOMA(All))}<p class="Somaa_${Typ}_${k}" onclick="ClrSUMM(this,'${Typ}','${k}')"></p></div>`)} // Separação de Somas na Bandeija Interna
@@ -393,6 +406,12 @@
 <script> // ---- AUTOCOMP & COLOR ----
     const Menor=Arr=>isArr(Arr) && Arr.length ? Arr.reduce((a,b)=>a.Stts.Lv < b.Stts.Lv ? a : b) : null
     const DMY_=e=>e.split('-').reverse().join('-')
+
+    function CalcForn(j){
+        const Vm2 = ValForn[j.Id.split('_')[0]]?.[`${j.SrvF}-${j.TipF}`]?.[0]?.val ?? 0
+        const V = NAN(j.Lag * j.Alt * Vm2 * j.Qnt)
+        return V === 0 ? 0 : Math.max(10,V)
+    }
 
     const COMP = {
         PDDS:{
@@ -420,7 +439,7 @@
         GRAD:{ImgU:j=>`Grad/${j.Id}.webp` ?? ''                     // OK
              ,ImgG:j=>`Grad/${j.Id.replace(/_\d*$/,"")}.webp` ?? '' // OK
              ,Img2:j=>`Grd2/${j.Id.replace(/_\d*$/,"")} - ${DMY_(j.Data)}.webp` ?? '' // OK
-             ,Valr:j=>NAN(j.Lag * j.Alt * ValForn[j.Id.split('_')[0]]?.[`${j.SrvF}_${j.TipF}`]?.[0]?.val) * j.Qnt // Criar o Calculo por fora, e só chamar ele popr aqui, pq este calculo tbm vai ser usado pelo oninput do TD, mesma coisa pra Surg
+             ,Val1:j=>CalcForn(j)
              ,VlrO:j=>SOMA_Obj(j.OS,'Valr')
         },
         OS  :{Oimg:j=>  `OS/${j.Id}.webp` ?? ''},                   // OK
@@ -444,21 +463,6 @@
             },
     }
 
-    function AutoCOMP(Typ,Arr=J[Typ]){
-        if(!isArr(Arr)) return
-        Arr.forEach(j=>{
-            ;(BS[Typ]?.FK||[]).forEach(fk=>{ // percorre FKs internas
-                let Key=AA(fk) ; const V=j[fk]||j[Key]
-                Key = Key=='GRDG' ? 'GRAD' : Key // GAMBIARRA
-                if(isArr(V)) AutoCOMP(Key,V)
-                else if(V && typeof V=='object') AutoCOMP(Key,[V])
-            })
-            ObjKey(COMP?.[Typ]||{}).forEach(c=>{ // aplica COMP na 1° Camada
-                const fn=COMP?.[Typ]?.[c] ; const V=fn?.(j) ?? ''  // Coleta o Valor
-                j[c]=V ; JJ?.[Typ]?.[j.Id] && (JJ[Typ][j.Id][c]=V) // Aplica os J e JJ
-            })
-        })  
-    }
 </script>
 
 <script> // ---- LINK ----
@@ -483,7 +487,7 @@
                     return Find2.map(e=>Object.fromEntries(Keys.map(k=>[k,e[k]??null])))
                 }
                 const Find  = await Prov_Grad(_R.Ty,_R.Id,"F1")
-                const Find1 = Find.filter(e=>e.Origem!='GRD2') ; AutoCOMP(COL,Find1) // Filtra somente as que não vieram do GRD2
+                const Find1 = AutoCOMP(COL,Find.filter(e=>e.Origem!='GRD2')) // Filtra somente as que não vieram do GRD2
                 const Find2 = Padronizar(Find1, Find.filter(e=>e.Origem=='GRD2'))    // Filtra somente as que vieram do GRD2
                 const Find3 = [...Find1,...Find2] // Junta os dois Arrays
                 Inn(div,`<table><thead class="Stky" style="z-index:510"><tr>${BS[COL].Orden.map(t=>`<th class="${BN(t)}">${t}</th>`).join('')}</tr></thead><tbody>${Tm_Tr(COL,Find3)}</tbody></table>`)
@@ -593,7 +597,9 @@
         }
         const Vazio = ['SERV','PGMT'].includes(COL) ? `<button class="Mini" onclick="">+ NOVO</button>` : ''
         const Ttl   = BS[COL]?.Title
+
         const Join  = Find.map(e=>Ttl.map(E=>e?.[E]).join('#')).join('|')
+
         const Tt    = Find.length==0 ? Vazio : Ttl ? BrevTitle(COL,Join) : 'Sem Titulo'
         const Nm    = Col==='Pgmt'? SOMA_Obj(Find,'Valr') /*SunPix(Tt)*/ : Tt.includes('button') ? '-' : Tt // Ainda é uma Gambiarra
         const Flags = `<a class="Abslt Ct" style="right:20px;fill:red">${SVVVGG['Flag']}</a>
@@ -627,15 +633,15 @@
     }
 
     const GrupNone = {
-        PRINT:["Id",       "Clnt","Surg",            "Tamn",       "VArt",/*Spn*/"VGrd","GrdG","VGrd2"       ,"VCbt"                   ], // ("Adesivo","Etiqueta","Lona","DTF","Bandeira")
-        CHAPA:["Id",       "Clnt","Surg",            "Tamn",       "VArt",       "VGrd",/*Spn*/"VGrd2"       ,"VCbt"                   ], // ("Quadro","Ímã","Toten","Carteira")
+        PRINT:["Id",       "Clnt","Surg",            "Tamn",       "VArt",/*Spn*/"VGrd","GrdG","VGrd2"/*       ,"VCbt"*/                   ], // ("Adesivo","Etiqueta","Lona","DTF","Bandeira")
+        CHAPA:["Id",       "Clnt","Surg",            "Tamn",       "VArt",       "VGrd",/*Spn*/"VGrd2"/*       ,"VCbt"*/                   ], // ("Quadro","Ímã","Toten","Carteira")
         
-        OFSET:["Id",       "Clnt","Surg","Lag","Alt","Tamn",       "VArt",       "VGrd","GrdG","VGrd2","Cbmt","VCbt"                   ], // ("Cartão","Panfleto","Tag","Talão")
-        TECID:["Id",       "Clnt","Surg","Lag","Alt",              "VArt",       "VGrd","GrdG","VGrd2","Cbmt","VCbt"                   ], // ("Camisa","Calção")
-        VENDA:["Id","Data","Clnt","Surg",            "Tamn","Arte","VArt","Grad","VGrd","GrdG","VGrd2","Cbmt","VCbt","OK","Entg","Detg"], // ("Venda")
-        STOCK:["Id",       "Clnt","Surg",            "Tamn",       "VArt","Grad","VGrd","GrdG","VGrd2","Cbmt","VCbt"                   ], // ("Recorte")
-        UNIDD:["Id",      ,"Clnt","Surg",                          "VArt",       "VGrd","GrdG","VGrd2","Cbmt","VCbt"                   ], // ("WindFlag","Cardápio","Produto")
-	    DIGTL:["Id",      ,"Clnt","Surg","Lag","Alt","Tamn",       "VArt","Grad","VGrd","GrdG","VGrd2","Cbmt","VCbt"                   ], // ("Arte","Edição")
+        OFSET:["Id",       "Clnt","Surg","Lag","Alt","Tamn",       "VArt",       "VGrd","GrdG","VGrd2"/*,"Cbmt","VCbt"*/                   ], // ("Cartão","Panfleto","Tag","Talão")
+        TECID:["Id",       "Clnt","Surg","Lag","Alt",              "VArt",       "VGrd","GrdG","VGrd2"/*,"Cbmt","VCbt"*/                   ], // ("Camisa","Calção")
+        VENDA:["Id","Data","Clnt","Surg",            "Tamn","Arte","VArt","Grad","VGrd","GrdG","VGrd2"/*,"Cbmt","VCbt"*/,"OK","Entg","Detg"], // ("Venda")
+        STOCK:["Id",       "Clnt","Surg",            "Tamn",       "VArt","Grad","VGrd","GrdG","VGrd2"/*,"Cbmt","VCbt"*/                   ], // ("Recorte")
+        UNIDD:["Id",      ,"Clnt","Surg",                          "VArt",       "VGrd","GrdG","VGrd2"/*,"Cbmt","VCbt"*/                   ], // ("WindFlag","Cardápio","Produto")
+	    DIGTL:["Id",      ,"Clnt","Surg","Lag","Alt","Tamn",       "VArt","Grad","VGrd","GrdG","VGrd2"/*,"Cbmt","VCbt"*/                   ], // ("Arte","Edição")
         OUTRO:["Id",      ,"Clnt","Surg",], // ("Folha","Plotagem")
 	    FERRO:["Id",      ,"Clnt","Surg",], // ("Placa","Fachada","Cavalete")
         ROUTR:["Id",      ,"Clnt","Surg",], // "Letreiro","Display","Crachá"
@@ -706,7 +712,7 @@
         const Tabl = $('.TblNew',_td(Eu)) ; LOG(Tabl) ; Rmv_N(Tabl)
         if(['SERV','PGMT'].includes(COL)){
             const {data,error} = await supaBASE.rpc('Add_NewBndj',{tbl:COL,pai:_R.Id,typ:Aa('PDDS'),dados:{}})
-            const Find = __NULL(data)
+            const Find = AutoCOMP(data)
             if($('tbody',Tabl)){Befor($('tbody',Tabl),Tm_Tr(COL,[Find]))}
             else{Acc_Bndj[`${_R.Ty}-${_R.Id}-${_R.Cl}`]=[Find] ; LoadBndj(Avo(Eu),R,'Btn')}
         }
@@ -764,12 +770,13 @@
         const Filtr = Filt==='Vazio'?null:(Filt??FBase[Typ]??null)
         const data  = await SB_GETT(Typ,Filtr)
         if(Exessao=='SemTM'){return data}
-        fazJJJ(Typ,data) ; AutoCOMP(Typ)
+        J[Typ] = AutoCOMP(Typ,data)
+
         Tm_Table(Typ,J[Typ])
 
         // 1 - Tm_Table(Typ,Dados,['Pesq','thead','tfoot','tbody'])
         // 2 - Tm_Table(Typ,Dados,['tbody'])
-        // 3 - Tm_Table(Typ,Dados,['tr']) Carregar apenas uma Linha
+        // 3 - Tm_Table(Typ,Dados,[  'tr' ]) Carregar apenas uma Linha
         // 4 - SemTM
     }
 
@@ -783,11 +790,14 @@
         Re_Foot(Typ)
     }
 
-    async function Read_Tr(Tr,Typ,Id){
+    async function Read_Tr(Tr,Typ,Id){ // chamar isso com IMGS também
         const data = await SB_GETT(Typ,{field:'Id',op:'eq',value:Id})
-        fazJJJ(Typ,data,'Unico') ; AutoCOMP(Typ,data) ; __NULL(data[0])
-        LOG('read_Tr',data)
-        $(Tr).outerHTML = Tm_Tr(Typ,data)
+        const Novo = AutoCOMP(Typ,data,'Unico')
+        if(!Novo)return
+        // depois devo atualizar o J[Typ] (aqui só serve pra principal, mas não pra relacionado)
+        //const i=J[Typ].findIndex(x=>x.Id==Novo.Id)
+        //if(i!=-1)J[Typ][i]=Novo
+        $(Tr).outerHTML = Tm_Tr(Typ,Novo)
     }
    
 </script>
@@ -824,12 +834,12 @@
 
 <script>
     function FocoImg(Typ,Id){ // mostrar a imagem grande ao clicar na Linha da Grade
+        // GAMBIARRA ainda
+        return
         if(Typ!='GRAD'){return}
-        const row = JJ['GRAD'][Id]
+        const row = J['GRAD'].find(e=>e.Id==Id)
         const img = row.ImgU
-        const src = 
-
-        document.querySelector('.FocoImg')?.remove()
+        $('.FocoImg')?.remove()
         document.body.insertAdjacentHTML('beforeend',`
             <div class="FocoImg" onclick="this.remove()">
                 <span>${Id}</span>
@@ -863,7 +873,18 @@
 
 
     // quando identificar uma alteração na tabela, deve sim chamar a BNDJ do Supabase denovo
+    // Adicionar Frete pra Levar
 </script>
 
+
+<script>
+    // Reduzir VGRAD e ValrOS para dentro do T-T do Link, assim eu posso Remover conlua ValrOS
+    // Abreviar o SERV que fica dentro de GRAD pra que ele fique curto e com Quebra de Linha, mas melhor msm seria só as fotos (começa coma contagem e ao lado as Fotos)
+    // em STTS quando faltar um como B_001_1, B_001_3 no caso falta B_001_2, então a idéia é fazer no JS mesmo identificar isso e escrever no ShowBndj
+    // botão OKAY que é pra fazer o Link, só deve aparecer em Sugg, nunca pode na tabela normal
+    // concatenar a Exibição de Sugg, Link e Bndj, provavelmente isso deve fundir e virar uma coisa só! (mudando só alguma besteira no CSS pra identificar)
+    // dar um ultimo Status no SERV, que vai ser quando as GRADS estiverem tudo 100% então quer dizer, que o custo ta 100 OK
+
+</script>
 
 </html>

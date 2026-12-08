@@ -199,7 +199,7 @@
     async function RodaTable(Typ,Filt,Rgx){
         const bs = BS[Typ]
         const data = await SB_GETT(Typ,bs.Limit,'*',bs.Ordnn,null,Filt)
-        fazJJJ(Typ,data)
+        J[Typ] = AutoCOMP(Typ,data)
     }
 </script>
 

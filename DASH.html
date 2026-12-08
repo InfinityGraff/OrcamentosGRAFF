@@ -23,10 +23,6 @@
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<script> // BASE
-    const Atual = {Pag:'HOME'}
-</script>
-
 <style>
     .Boxxyy{box-shadow: 0 0 30px #c864ff33, 0 0 50px #ff64961a}
     .Grf   {background:#1e1e2f; border-radius:20px; padding:10px}
@@ -104,13 +100,16 @@
 <script>
     const Top3=obj=>Object.fromEntries(Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,4))
     function OrdDash(obj,desc=true){return Object.fromEntries(Object.entries(obj).sort((a,b)=>desc ? b[1]-a[1] : a[1]-b[1]));}
+    const CalcLucro=(Soma,Cust)=>Object.fromEntries(Object.entries(Soma).map(([k,v])=>[k,v-(Cust[k]||0)]));
 
-    const Periodo = {Mes:'Setembro',Ano:2026}
+    const Periodo = {Mes:'Novembro',Ano:2026}
 
     async function RfreshGrafic(){
-        const [Cont,Soma]=await Promise.all([Dash('SERV','Serv','ContUniq',null,Periodo),Dash('SERV','Serv','SomaUniq','Valr',Periodo)]);
-        const Dados=gGMix(OrdDash(Cont),Soma);
+        const [Cont,Soma,Cust]=await Promise.all([Dash('SERV','Serv','ContUniq',null,Periodo),Dash('SERV','Serv','SomaUniq','Valr',Periodo),Dash('SERV','Serv','SomaUniq','Cust',Periodo),]);
+        const Lucro=CalcLucro(Soma,Cust);
+        const Dados=gGMix(OrdDash(Cont),Soma,Lucro);
         Load_Grfc('Barra',$('.Grfc_Servs'),Dados                                                                                ,'Rank de Serviço'   ,{horizontal:false,valores:false,moeda:false,misto:true })
+        
         Load_Grfc('Pizza',$('.Grfc_PixAv'),gG(     OrdDash(await Dash('PGMT','Form','ContUniq', null ,Periodo)),'Tipos de Pagamento',1),'Tipos de Pagamento',{horizontal:false,valores:false,moeda:false,misto:false})
         Load_Grfc('Barra',$('.Grfc_VPxAv'),gG(Top3(OrdDash(await Dash('PGMT','Form','SomaUniq','Valr',Periodo))),'Tipos de Pagamento',1),'Tipos de Pagamento',{horizontal:true ,valores:true ,moeda:true ,misto:false})
         Load_Grfc('Barra',$('.Grfc_Meses'),gG(             await Dash('SERV','Serv','ContMes' ,'Todos' ),'Cont Serv por mês' ,0),'Cont Serv por mês' ,{horizontal:false,valores:false,moeda:false,misto:false}) // pode ser 'Todos'
@@ -140,50 +139,45 @@
                 ${Svg}<span>${Split[0]}</span><b>${q.toLocaleString('pt-BR')}</b></div>`
         }).join(''))
     }
-</script>
-
-<script>
-    async function Get_Calendar(Serv='Todos',Ano=2026){
-        const {data,error}=await supaBASE.rpc('dash_cal',{servico:Serv,ano:Ano}); if(error)throw error; return data||{};
-    }
-
-    
-    function RenderCalHeat(Div,Dados,Ano){
-        const CalSemana = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']
-        function CorCal(q,max,fds){if(!q && fds)return '#454552'; return `rgba(192,132,252,${max ? q/max : 0})`;}
-        const Max=Math.max(0,...Object.values(Dados).map(Number));
-        let html='';
-        for(let m=0;m<12;m++){
-            const primeiro=new Date(Ano,m,1).getDay();
-            const total=new Date(Ano,m+1,0).getDate();
-            html+=`<div class="CalMes">
-                <h3>${Mesess[m]}</h3>
-                <div class="CalGrid">
-                ${CalSemana.map(d=>`<div class="CalSemana">${d}</div>`).join('')}
-                ${'<div></div>'.repeat(primeiro)}`;
-            for(let dia=1;dia<=total;dia++){
-                const data=`${Ano}-${String(m+1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
-                const q=Number(Dados[data])||0;
-                const fds=[0,6].includes(new Date(Ano,m,dia).getDay());
-                html+=`<div class="CalDia" style="background:${CorCal(q,Max,fds)};color:#fff" title="${data} — ${q} serviços">${dia}</div>`;
-            }
-            html+='</div></div>';
-        }
-        $('.CalHeat',Div).innerHTML=html;
-    }
 
     async function RefreshCal(Div){
+        async function Get_Calendar(Serv='Todos',Ano=2026){
+            const {data,error}=await supaBASE.rpc('dash_cal',{servico:Serv,ano:Ano}); if(error)throw error; return data||{};
+        }
         const Serv=       $('.CalServ',Div).value
         const Ano =Number($('.CalAno' ,Div).value)
         const Dados=await Get_Calendar(Serv,Ano)
         RenderCalHeat(Div,Dados,Ano)
-    }
 
+        function RenderCalHeat(Div,Dados,Ano){
+            const CalSemana = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']
+            function CorCal(q,max,fds){if(!q && fds)return '#454552'; return `rgba(192,132,252,${max ? q/max : 0})`;}
+            const Max=Math.max(0,...Object.values(Dados).map(Number));
+            let html='';
+            for(let m=0;m<12;m++){
+                const primeiro=new Date(Ano,m,1).getDay();
+                const total=new Date(Ano,m+1,0).getDate();
+                html+=`<div class="CalMes">
+                    <h3>${Mesess[m]}</h3>
+                    <div class="CalGrid">
+                    ${CalSemana.map(d=>`<div class="CalSemana">${d}</div>`).join('')}
+                    ${'<div></div>'.repeat(primeiro)}`;
+                for(let dia=1;dia<=total;dia++){
+                    const data=`${Ano}-${String(m+1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+                    const q=Number(Dados[data])||0;
+                    const fds=[0,6].includes(new Date(Ano,m,dia).getDay());
+                    html+=`<div class="CalDia" style="background:${CorCal(q,Max,fds)};color:#fff" title="${data} — ${q} serviços">${dia}</div>`;
+                }
+                html+='</div></div>';
+            }
+            $('.CalHeat',Div).innerHTML=html;
+        }
+    }
 </script>
 
 <script>// Iniciação
     Onloads('body') ; Get_User()
-
+    const Atual = {Pag:'HOME'}
     async function PosLogin(U){
         NavPag(Atual.Pag)
         RfreshGrafic()

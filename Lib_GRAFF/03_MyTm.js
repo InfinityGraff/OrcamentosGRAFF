@@ -12,7 +12,7 @@ const Tm_Select=(Eu,e,lista,val)=>{
 function ReadProx(inpt,Prox,R){
     if(Prox==null){return}
     const nR = R.replace('Serv',Prox)
-    LOG('ReadProx',nR,$(`.Myselt_${Prox}`,_tr(inpt)))
+    //LOG('ReadProx',nR,$(`.Myselt_${Prox}`,_tr(inpt)))
     Inn(Pai($(`.Myselt_${Prox}`,_tr(inpt))),Tm_Select2("",nR,Buxa[inpt.value]||[""]))
     
 }

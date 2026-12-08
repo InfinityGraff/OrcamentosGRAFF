@@ -109,7 +109,7 @@
     function OKMettaDados(Inpt){
       $$('.OO.Atv').forEach(e=>{
         const IDD = Nm(e)
-        const OBJ = JJ['STOK'][IDD].Tags
+        const OBJ = J['STOK'].find(x=>x.Id==IDD)?.Tags 
         const NEW = OBJ.Otro.push(Inpt.value)
         Sb_EDIT('STOK',IDD,{['Tags']:NEW})
         DTV(e)
@@ -121,7 +121,7 @@
   const GearCanv=e=>{
     const i1 = new Image() ; const i2 = new Image()
     const [Tip,ID] = e.id.split('_')
-    const SRC = JJ['STOK'][ID].src
+    const SRC = J['STOK'].find(x=>x.Id==ID)?.src
     i1.src = `Kits/Mokup/${Tip}.webp`
     i2.src = `Kits/${SRC}`
     i1.onload=()=>{
@@ -177,7 +177,7 @@
   async function PosLogin(U){
     NavPag(Atual.Pag)
     ;(await SB_GETT_JS('BS')).forEach(e=>BS[e.Tabela]=e)
-    const data = await SB_GETT_JS('STOK') ; fazJJJ('STOK',data)
+    const data = await SB_GETT_JS('STOK') ; J[Typ] = AutoCOMP('STOK',data)
     Tm_Render('Rolo')
   }
 </script>

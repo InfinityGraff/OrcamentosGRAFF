@@ -656,32 +656,41 @@ const CharteGrup = (obj,labelGrafico,cores)=>{
         }))
     }
 }
-function gGMix(Cont,Soma){
-    const labels=ObjKey(Cont);
+
+function gGMix(Cont,Soma,Lucro){
+    const labels=Object.keys(Cont);
     return {
         labels,
         datasets:[
             {
-                type:'bar',order:2,
+                type:'bar',order:3,
                 label:'Quantidade de Serviços',
                 data:labels.map(k=>Cont[k]||0),
                 backgroundColor:'#c084fc',
                 yAxisID:'y'
             },
             {
-                type:'line',order:1,
+                type:'line',order:2,
                 label:'Faturamento (R$)',
                 data:labels.map(k=>Soma[k]||0),
                 borderColor:'#fb7185',
                 backgroundColor:'#fb7185',
-                borderWidth:3,
-                tension:0.35,
-                pointRadius:5,
+                borderWidth:3,tension:0.35,pointRadius:4,
+                yAxisID:'y1'
+            },
+            {
+                type:'line',order:1,
+                label:'Lucro (R$)',
+                data:labels.map(k=>Lucro[k]||0),
+                borderColor:'#4ade80',
+                backgroundColor:'#4ade80',
+                borderWidth:3,tension:0.35,pointRadius:4,
                 yAxisID:'y1'
             }
         ]
     };
 }
+
 const coresGrafic = ['#c084fc','#f97316','#fb7185','#a855f7','#9d00ff','#ff6fb5']
 const gG =(c,l,T)=>Charte(ObjKey(c),ObjVal(c),l,T?ObjKey(c).map((_,i)=>coresGrafic[i % coresGrafic.length]) : coresGrafic[0])
 const gGG=(c,l,T)=>CharteGrup(c,l,coresGrafic)

@@ -485,8 +485,8 @@
         // Inn_Perfil(U) // Obsoleto
         NavPag(Atual.Pag)
         ;(await SB_GETT('BS',100)).forEach(e=>BS[e.Tabela]=e)
-        const data  = await SB_GETT('ARTE',300,'*,Rasc:RASC(*)') ; fazJJJ('ARTE',data)
-        //const data2 = await SB_GETT('MPAG',300) ; fazJJJ('MPAG',data2) // só chamar quando Clicar no Saldo
+        const data  = await SB_GETT('ARTE',300,'*,Rasc:RASC(*)') ; J[Typ] = AutoCOMP('ARTE',data)
+        //const data2 = await SB_GETT('MPAG',300) ; J[Typ] = AutoCOMP('MPAG',data2) // só chamar quando Clicar no Saldo
         Int(U)
     }
 
