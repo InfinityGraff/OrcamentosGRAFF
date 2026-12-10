@@ -78,7 +78,6 @@ function SVGEtpsGRAD(Qnt){
     </svg>`
 }
 
-
 const GetycCores = {
     'Preto'       : '#000000',
     'Branco'      : '#FFFFFF',
@@ -492,3 +491,31 @@ const O = {
     True:['true','false']
 }
 
+const Descrip = {
+    "Adesivo-Blackout"      :"Adesivo-Blackout"    , // Igual
+    "Adesivo-Brilho"        :"Adesivo-Brilho"      , // Igual
+    "Adesivo-Transparente"  :"Adesivo-Transparente", // Igual
+    "Adesivo-Espelhado"     :"Adesivo-Transparente",
+    "Adesivo-Perfurado"     :"Adesivo-Perfurado"   , // Igual
+    "Adesivo-UV"            :"Adesivo-UV"          , // Igual
+    "Adesivo-Laminado"      :"Adesivo-Laminado"    , // Igual
+    "Adesivo-Holográfico"   :"Adesivo-Holográfico" , // Igual
+    "Etiqueta-Personalizado":"Adesivo-Recorte"     , // Diferente
+    "Etiqueta-Redonda"      :"Adesivo-Recorte"     , // Diferente
+    "Etiqueta-Refilada"     :"Adesivo-Recorte"     , // Diferente
+    "Lona-Faixa"            :"Lona-Faixa"          , // Igual
+    "Lona-Banner"           :"Lona-Banner"         , // Igual
+    "Lona-Ilhós"            :"Lona-Ilhós"          , // Igual
+    "Lona-Sem Acabamento"   :"Lona-Lona"           , // Diferente
+    "Quadro"                :"Adesivo"             , // Diferente | Apenas "Serv"
+    "Ímã"                   :"Adesivo"             , // Diferente | Apenas "Serv"
+    "Toten"                 :"Adesivo"             , // Diferente | Apenas "Serv"
+    "Cartão"                :"Cartão"              , // Apenas "Serv"
+    "Panfleto"              :"Panfleto"            , // Apenas "Serv"
+    "Tag"                   :"Tag"                 , // Apenas "Serv"
+    "WindFlag"              :"WindFlag"            , // Apenas "Serv"
+    "Talão"                 :"Talão"               , // Apenas "Serv"
+    "DTF"                   :"DTF"                 , // Apenas "Serv"
+    "Display"               :"Adesivo"             , // Apenas "Serv"
+    "Crachá"                :"Adesivo"             , // Apenas "Serv"
+}

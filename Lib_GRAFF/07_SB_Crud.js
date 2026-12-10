@@ -103,21 +103,8 @@ const J={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         MySl3:(e,R,Rgx,j)=>`${Tm_Select2(e,R,Buxa[j.Serv]|| [""])}`,
         Data:(e,R,Rgx  )=>`<p class="P-P Ct h100" name="${e?YMD(e):e}" onclick="TrcFih2(this,$('input',Pai(this)))">${BrevData(e?DMY(e):e||'')}</p><input type="date" data-R="${R}" class="NONE" value="${e?YMD(e):e}" onchange="EditCell(this)" onblur="Inn($('p',Pai(this)),YMD(this.value));TrcFih2(this,$('p',Pai(this)))">`,
         OKAY:(e,R,Rgx  )=>['Add','Rmv'].map(E=>`<img data-R="${R}" class="P-P PT HOV" name="${e}" onclick="LinkaR(this,'${E=='Rmv'?'null':d_r(R).Id}')" src="./CrudSB/${E}Link.webp">`).join(''),
-        Bndj:(e,R)=>Tm_Bndj(R,getArr(e)),
-        Link:(e,R,Rgx  )=>{
-            const Place = d_r(R).Cl
-            return e!=''? Tm_Bndj(R,getArr(e))
-            : `<div class="Rltv">
-                    <p class="P-P" data-R="${R}" onclick="ShowBndj(_td(this));Tm_Sugg($('input',Pai(this)),'${R}')" name="${e}">${e==''?'-':e}</p>
-                    <div class="BndjSUG MySelect BNdj Abslt none Cl">
-                        <a>${SVG.Ponta}</a>
-                        <input class="Stky" placeholder="${Place}" ${Place=='Clnt'?`oninput="Tm_Sugg(this,'${R}')"`:`onkeydown="KeyEntr(()=>Tm_Sugg(this,'${R}'))"`}>
-                        <button class="Mini" onclick="Prov_Grad('${d_r(R).Ty}','${d_r(R).Id}')">Provavel Grad</button>
-                        <button onclick="SB_Link(this,Vll($('input',Pai(this))),'${R}')">Adicionar +</button>
-                        <span class="Sugg Cl"></span>
-                    </div>
-                </div>`
-        },
+        Bndj:(e,R,Rgx  )=>Tm_Bndj(R,getArr(e)),
+        Link:(e,R,Rgx  )=>{return e!=''? Tm_Bndj(R,getArr(e)) : Tm_Link(e,R)},
     }
     const CSS_STTS  =(Typ,j)=>{ //Corrigir esta Gambiarra e Encurtar isso tudo pra uma coisa só
         const CSS_  =(e,col)=>{if(TemKey(e,col) && IsObj(e[col])){return `style="background:${e[col].BkPcy};color:${e[col].TxPcy}"`}else{return ''}}
@@ -428,7 +415,12 @@ const J={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
     async function SB_Get_Filt (Typ,col){
         const {data      } = await supaBASE.rpc('get_unique_col',{t:Typ,c:col}) ; FF[`${Typ}${col}`]=data
     }
-    async function Provavel_Grad(tabela,Id,Forn,Descrip){
-        const {data,error} = await supaBASE.rpc('provavel_grad',{tabela, id:Id, forn:Forn, descrip:Descrip});
-        if(error) throw error;return data;
+    async function Prov_Grad(Typ,Id,Modo="F1",Filtros=["F1","F2","F3","F4","F5"]){
+        const {data,error}=await supaBASE.rpc('prov_grad',{p_typ:Typ,p_id:Id,p_descrip:Descrip,p_modo:Modo,p_filtros:Filtros})
+        if(error) throw error
+        return data??[]
+        // F1 — Data: Aceita grades com data posterior à SERV.Data ou com data NULL.
+        // F2 — Status: Aceita somente grades cujo GRAD.Cnt2 seja diferente de "OK", excluindo também NULL.
+        // F3 — Fornecedor: Aceita grades cujo GRAD.Id contenha algum dos fornecedores configurados em PROD.Forn[Modo].
+        // F4 — Serviço e Tipo: Aceita grades cujo GRAD.SrvF e GRAD.TipF correspondam ao serviço e tipo definidos em Descrip. Se TipF estiver vazio, verifica apenas SrvF.
     }

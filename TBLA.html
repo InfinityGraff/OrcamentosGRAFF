@@ -37,6 +37,7 @@
     const ArrInt   = (Arr=[],Arr2=[])=>Arr.filter(v=>Arr2.includes(v))  // mantem apenas os que existe no Arr2
     function Mk(Stts,c,Texto='white'){return {Stts,Cor:COR1[c],Dark:COR2[c],Texto,TxPcy:CorPacyy(COR1[c])}}
     function MoveMes(Eu,Dir){const Slc=$('select',Pai(Eu));Slc.selectedIndex=Math.max(1,Math.min(12,Slc.selectedIndex+Dir));Slc.dispatchEvent(new Event('change'))}
+    function PadraoGRAD(F1,F2){const Keys = [...new Set(F1.flatMap(e=>Object.keys(e)))].filter(k=>k!="Origem") ; return F2.map(e=>Object.fromEntries(Keys.map(k=>[k,e[k]??null])))}
     const ExecSwith= (Pag,Typ)=>{Add_N($$(`#Pag_${Pag} .Slidde`)) ; Rmv_N($(`#Pag_${Pag} .Confy_${Typ}`)) ; GetTable(Typ)}
     const Rx7    =(...arr)=>`.P-P${(arr).map(k=>`[data-r*="${k}"]`).join('')}` // nem todos tem .P-P isso pode dar BO depois
     const Rx8    =(...arr)=>    `${(arr).map(k=>`[data-r*="${k}"]`).join('')}` // esse é pra usar em Tfoot justamente pq ele não tem .P-P
@@ -466,47 +467,55 @@
 </script>
 
 <script> // ---- LINK ----
-    async function Tm_Sugg(Ipt,R){
-        const _R     = d_r(R),COL=AA(_R.Cl)
-        const g      = BS[COL]?.Sugg    // Config Sugg
-        const NRow   = BS[COL]?.New     // Pode criar Nova Linha
+
+    function Tm_Link(e,R){
+        return `<div class="Rltv">
+                <p data-R="${R}" class="P-P" onclick="ShowBndj(_td(this));Load_Sugg($('input',Pai(this)),'${R}')" name="${e}">${e==''?'-':e}</p>
+                <div class="BndjSUG BNdj Abslt none Cl MySelect"><a>${SVG.Ponta}</a>
+                    <input class="Stky" placeholder="${d_r(R).Cl}" ${d_r(R).Cl=='Clnt'?`oninput="Load_Sugg(this,'${R}')"`:`onkeydown="KeyEntr(()=>Load_Sugg(this,'${R}'))"`}>
+                    <button              onclick="SB_Link(this,Vll($('input',Pai(this))),'${R}')"> Adicionar + </button>
+                    <span class="Sugg Cl"></span>
+                </div>
+            </div>`
+    }
+
+    async function Load_Sugg(Ipt,R){
+        const _R     = d_r(R)           // muda isso pra o Split
+        const REL    = AA(_R.Cl)        // isso vai mudar pra REL
+        const g      = BS[REL]?.Sugg    // Config Sugg
+        const NRow   = BS[REL]?.New     // Pode criar Nova Linha (vai servir principalemnte pra Mpag)
         const I      = Trim(Ipt.value)  // Limpar exesso de Espaços
         const RX     = new RegExp(I)
         const div    = $('.Sugg',Pai(Ipt)) ; Show(div)
         const Griff  = (e,Rgx)=>`${e}`.replace(Rgx,e=>`<b style="background:#8f007c; color:white">${e}</b>`)     
-        const BN = t => ['BN', 'none'].some(x => BS[COL].Json[t].CLS.includes(x)) ? 'none' : ''
+        const BN = t => ['BN','none'].some(x=>BS[REL].Json[t].CLS.includes(x)) ? 'none' : ''
 
+        // remove o oninput lá de cima e passa pra cá! dar return caso não seja List
         if(g.Tm=='List' ){
-            const Find = BS_CLNT.filter(e=>Object.values(e).some(v => RX.test(String(v))))
+            const Find = BS_CLNT.filter(e=>Object.values(e).some(v=>RX.test(String(v))))
             const tm_P = {CLNT:e=>`${e.Id} - ${e.Clnt}`}
-            Inn(div,Find.map(e=>`<a class="PT w100 Ct" onclick="SB_Link(this,'${e.Id}','${R}','Escape')"><p>${Griff(tm_P[COL](e),RX)}</p></a>`).join(''))}
+            Inn(div,Find.map(e=>`<a class="PT w100 Ct" onclick="SB_Link(this,'${e.Id}','${R}','Escape')"><p>${Griff(tm_P[REL](e),RX)}</p></a>`).join(''))
+        }
         if(g.Tm=='Table'){
-            if(COL=="GRAD"){
-                function Padronizar(Find1,Find2){
-                    const Keys = [...new Set(Find1.flatMap(e=>Object.keys(e)))].filter(k=>k!="Origem")
-                    return Find2.map(e=>Object.fromEntries(Keys.map(k=>[k,e[k]??null])))
-                }
-                const Find  = await Prov_Grad(_R.Ty,_R.Id,"F1")
-                const Find1 = AutoCOMP(COL,Find.filter(e=>e.Origem!='GRD2')) // Filtra somente as que não vieram do GRD2
-                const Find2 = Padronizar(Find1, Find.filter(e=>e.Origem=='GRD2'))    // Filtra somente as que vieram do GRD2
-                const Find3 = [...Find1,...Find2] // Junta os dois Arrays
-                Inn(div,`<table><thead class="Stky" style="z-index:510"><tr>${BS[COL].Orden.map(t=>`<th class="${BN(t)}">${t}</th>`).join('')}</tr></thead><tbody>${Tm_Tr(COL,Find3)}</tbody></table>`)
+            let = FindReal = []
+            if(REL=="GRAD"){                
+                const Find  = await Prov_Grad(_R.Ty,_R.Id,"F1") // tentar chamar GRD2 já junto dentro do Prov_Grad() dai assim eu elimino essas várias Linhas abaixo
+                const Find1 =   AutoCOMP(REL  , Find.filter(e=>e.Origem!='GRD2'))  // Filtra somente as que não vieram do GRD2
+                const Find2 = PadraoGRAD(Find1, Find.filter(e=>e.Origem=='GRD2'))  // Filtra somente as que vieram do GRD2
+                FindReal    = [...Find1,...Find2] // Junta os dois Arrays
             }else{
-                const Find = await SB_Sugg(g.Sug,COL,_R.Ty)
-                Inn(div,`<table><thead class="Stky" style="z-index:510"><tr>${BS[COL].Orden.map(t=>`<th class="${BN(t)}">${t}</th>`).join('')}</tr></thead><tbody>${Tm_Tr(COL,Find)}</tbody></table>`)
+                if(g.Sug=='Grad') FindReal = await Prov_Grad()                // ['GRAD']          // as Grades mais Provável
+                if(g.Sug=='Mpag') FindReal = await GetTable(REL,null,'SemTM') // ['MPAG']          // Filtro Específico será probabilidade também (Data=, Valor=) por enquanto
+                if(g.Sug=='OKAY') FindReal = await GetTable(REL,null,'SemTM') // ['OS','UBER']     // Todas as que não estão OKAY
+                if(g.Sug=='Free') FindReal = await GetTable(REL,null,'SemTM') // ['ARTE','CLNT']   // Só os 50 mais recentes               
             }
+            Inn(div,`<table><thead class="Stky" style="z-index:510"><tr>${BS[REL].Orden.map(t=>`<th class="${BN(t)}">${t}</th>`).join('')}</tr></thead><tbody>${Tm_Tr(REL,FindReal)}</tbody></table>`)
         }
         if(g.Tm=='Card' ){}
     }
 
-    async function SB_Sugg(Mod,COL){
-        if(Mod=='Uniq') return GetTable(COL,null,'SemTM') // ['MPAG']             // Somente as que não tem Link
-        if(Mod=='OKAY') return GetTable(COL,null,'SemTM') // ['GRAD','OS','UBER'] // Todas as que não estão OKAY
-        if(Mod=='Free') return GetTable(COL,null,'SemTM') // ['ARTE','CLNT']      // Só os 50 mais recentes
-        return []
-    }
-
-    async function LinkaR(Eu,ID){
+    // GAMBIARRA
+    async function LinkaR(Eu,ID){ // Gambiarrinha pq isso tem que ser SB_Link (este é aquele botãozinho Icon link)
         const P = $('.P-P',Eu.closest('.LnK')),_R = d_r(P) // td Ativo
         await EditCell(P,ID)  // a Edição tem que ser Feita na tabela ATIVA
         const {data,error}=await supaBASE.from(_R.Ty).select('*').eq('Id',_R.Id) // depois tem que usar as coisas de rodaTable() Limpesas de Select que ele traz os FK certinho
@@ -514,17 +523,17 @@
     }
 
     async function SB_Link(Eu,Val,R,Escape){
-        const [Typ,Id,Col] = R.split('-'),COL=AA(Col)
+        const [Typ,Id,Col] = R.split('-'),REL=AA(Col)
 
-        if(COL=='ARTE' && !Val){
-            const NewID = await SB_AddROW(COL,{})
+        if(REL=='ARTE' && !Val){
+            const NewID = await SB_AddROW(REL,{})
             await supaBASE.from(Typ).update({[Col]:NewID}).eq('Id',Id)
-        }else if(COL=='CLNT' && !Escape){
-            if(!confirm(`${COL} ${Val} não existe.\nCriar Cliente agora?`)) return
-            const NewID = await SB_AddROW(COL,{Clnt:Val})
+        }else if(REL=='CLNT' && !Escape){
+            if(!confirm(`${REL} ${Val} não existe.\nCriar Cliente agora?`)) return
+            const NewID = await SB_AddROW(REL,{Clnt:Val})
             await supaBASE.from(Typ).update({[Col]:NewID}).eq('Id',Id)
         }else{
-            const COLL = COL=='GRDG'?'GRAD':COL
+            const COLL = REL=='GRDG'?'GRAD':REL
             const Exs = await supaBASE.from(COLL).select('Id').eq('Id',Val).single() // Conferir se Existe
             if(!Exs.data){
                 if(!confirm(`${COLL} ${Val} não existe.\nCriar agora?`)) return
@@ -540,53 +549,7 @@
         await Sb_EDIT(Typ,Id,{[Col]:null})
         Read_Tr(_tr(Eu),Typ,Id) // Melhor Passar R talvez
     }
-</script>
-
-<script> // ---- PROBABILIDADE -----
-
-    // F1 — Data: Aceita grades com data posterior à SERV.Data ou com data NULL.
-    // F2 — Status: Aceita somente grades cujo GRAD.Cnt2 seja diferente de "OK", excluindo também NULL.
-    // F3 — Fornecedor: Aceita grades cujo GRAD.Id contenha algum dos fornecedores configurados em PROD.Forn[Modo].
-    // F4 — Serviço e Tipo: Aceita grades cujo GRAD.SrvF e GRAD.TipF correspondam ao serviço e tipo definidos em Descrip. Se TipF estiver vazio, verifica apenas SrvF.
-
-    const Descrip = {
-        "Adesivo-Blackout"      :"Adesivo-Blackout"    , // Igual
-        "Adesivo-Brilho"        :"Adesivo-Brilho"      , // Igual
-        "Adesivo-Transparente"  :"Adesivo-Transparente", // Igual
-        "Adesivo-Espelhado"     :"Adesivo-Transparente",
-        "Adesivo-Perfurado"     :"Adesivo-Perfurado"   , // Igual
-        "Adesivo-UV"            :"Adesivo-UV"          , // Igual
-        "Adesivo-Laminado"      :"Adesivo-Laminado"    , // Igual
-        "Adesivo-Holográfico"   :"Adesivo-Holográfico" , // Igual
-        "Etiqueta-Personalizado":"Adesivo-Recorte"     , // Diferente
-        "Etiqueta-Redonda"      :"Adesivo-Recorte"     , // Diferente
-        "Etiqueta-Refilada"     :"Adesivo-Recorte"     , // Diferente
-        "Lona-Faixa"            :"Lona-Faixa"          , // Igual
-        "Lona-Banner"           :"Lona-Banner"         , // Igual
-        "Lona-Ilhós"            :"Lona-Ilhós"          , // Igual
-        "Lona-Sem Acabamento"   :"Lona-Lona"           , // Diferente
-
-        "Quadro"                :"Adesivo"             , // Diferente | Apenas "Serv"
-        "Ímã"                   :"Adesivo"             , // Diferente | Apenas "Serv"
-        "Toten"                 :"Adesivo"             , // Diferente | Apenas "Serv"
-
-        "Cartão"                :"Cartão"              , // Apenas "Serv"
-        "Panfleto"              :"Panfleto"            , // Apenas "Serv"
-        "Tag"                   :"Tag"                 , // Apenas "Serv"
-        "WindFlag"              :"WindFlag"            , // Apenas "Serv"
-        "Talão"                 :"Talão"               , // Apenas "Serv"
-        "DTF"                   :"DTF"                 , // Apenas "Serv"
-        "Display"               :"Adesivo"             , // Apenas "Serv"
-        "Crachá"                :"Adesivo"             , // Apenas "Serv"
-    }
-
-    async function Prov_Grad(Typ,Id,Modo="F1",Filtros=["F1","F2","F3","F4","F5"]){
-        const {data,error}=await supaBASE.rpc('prov_grad',{p_typ:Typ,p_id:Id,p_descrip:Descrip,p_modo:Modo,p_filtros:Filtros})
-        if(error) throw error
-        return data??[]
-    }
-
-
+    
 </script>
 
 <script> // TABELA
@@ -648,7 +611,7 @@
         ROUTR:["Id",      ,"Clnt","Surg",], // "Letreiro","Display","Crachá"
     }
 
-    const LoadBndj=(Eu,R,Btn)=>{     // Renderiza Bandeija
+    const Load_Bndj=(Eu,R,Btn)=>{     // Renderiza Bandeija
         if(Coten($('.BNdj',Pai(Eu)),'none') || Btn=='Btn'){
             if(BjCarregado.includes(R) && Btn!='Btn'){return} ; BjCarregado.push(R)
             function LoadLinhasBndj(R){
@@ -693,7 +656,7 @@
         const Find  = isArr(Arr)?Arr:[]
         const TT    = Tm_TT(COL,Find,Typ,Col,R)
         Acc_Bndj[`${Typ}-${Id}-${Col}`]=Find
-        return `<div class="Ct" onclick="LoadBndj(this,'${R}');ShowBndj(Pai(this),'${Typ}')">
+        return `<div class="Ct" onclick="Load_Bndj(this,'${R}');ShowBndj(Pai(this),'${Typ}')">
                     <p data-R="${R}" class="P-P T-T Ct PT" name="${TT.Nm}">${TT.Tt}</p>${TT.Img}
                     <i class="grifoo PT RD" onclick="Tog_N($('i',this))"><i class="GrifColr"></i></i>
                 </div>
@@ -702,20 +665,19 @@
                         <table class="TblNew"></table>
                         <div class="TabelasAQUI Cl Gap"></div>
                         ${Tm=='Bndj'?`<button class="Mini" style="z-index:5" onclick="AddRowBdj(this,'${R}')">  + Novo  ${RmvPlural(D_Brev[COL]||'NADA')}</button>`:
-                          Tm=='Link'?`<button class="Mini" onclick="  RmvLink(this,'${R}')"                  >Deslinkar ${Col}</button>
-                                      <button class="Mini" onclick="Tog_N($('.TrcLINK',Pai(this)))"          >Trocar ${Col}</button><div class="TrcLINK none">${Tm_Tm['Link']('',R)}</div>`:''}
+                          Tm=='Link'?`<button class="Mini" style="z-index:5" onclick="RmvLink(this,'${R}')  ">Deslinkar ${Col}</button>`:''}
                     </div>
                 </div>`
-    }  
+    }
 
     async function AddRowBdj(Eu,R){  // ⭐⭐⭐⭐_ // Por enquanto só pra SERV e PGMT
         const _R   = d_r(R) ; const COL = AA(_R.Cl)
         const Tabl = $('.TblNew',_td(Eu)) ; LOG(Tabl) ; Rmv_N(Tabl)
         if(['SERV','PGMT'].includes(COL)){
             const {data,error} = await supaBASE.rpc('Add_NewBndj',{tbl:COL,pai:_R.Id,typ:Aa('PDDS'),dados:{}})
-            const Find = AutoCOMP(data)
-            if($('tbody',Tabl)){Befor($('tbody',Tabl),Tm_Tr(COL,[Find]))}
-            else{Acc_Bndj[`${_R.Ty}-${_R.Id}-${_R.Cl}`]=[Find] ; LoadBndj(Avo(Eu),R,'Btn')}
+            const Find = AutoCOMP(COL,[data])
+            if($('tbody',Tabl)){Befor($('tbody',Tabl),Tm_Tr(COL,[Find[0]]))}
+            else{Acc_Bndj[`${_R.Ty}-${_R.Id}-${_R.Cl}`]=[Find[0]] ; Load_Bndj(Avo(Eu),R,'Btn')}
         }
     }
 
