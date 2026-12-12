@@ -37,7 +37,6 @@
     const ArrInt   = (Arr=[],Arr2=[])=>Arr.filter(v=>Arr2.includes(v))  // mantem apenas os que existe no Arr2
     function Mk(Stts,c,Texto='white'){return {Stts,Cor:COR1[c],Dark:COR2[c],Texto,TxPcy:CorPacyy(COR1[c])}}
     function MoveMes(Eu,Dir){const Slc=$('select',Pai(Eu));Slc.selectedIndex=Math.max(1,Math.min(12,Slc.selectedIndex+Dir));Slc.dispatchEvent(new Event('change'))}
-    function PadraoGRAD(F1,F2){const Keys = [...new Set(F1.flatMap(e=>Object.keys(e)))].filter(k=>k!="Origem") ; return F2.map(e=>Object.fromEntries(Keys.map(k=>[k,e[k]??null])))}
     const ExecSwith= (Pag,Typ)=>{Add_N($$(`#Pag_${Pag} .Slidde`)) ; Rmv_N($(`#Pag_${Pag} .Confy_${Typ}`)) ; GetTable(Typ)}
     const Rx7    =(...arr)=>`.P-P${(arr).map(k=>`[data-r*="${k}"]`).join('')}` // nem todos tem .P-P isso pode dar BO depois
     const Rx8    =(...arr)=>    `${(arr).map(k=>`[data-r*="${k}"]`).join('')}` // esse é pra usar em Tfoot justamente pq ele não tem .P-P
@@ -489,6 +488,12 @@
         const div    = $('.Sugg',Pai(Ipt)) ; Show(div)
         const Griff  = (e,Rgx)=>`${e}`.replace(Rgx,e=>`<b style="background:#8f007c; color:white">${e}</b>`)     
         const BN = t => ['BN','none'].some(x=>BS[REL].Json[t].CLS.includes(x)) ? 'none' : ''
+        let Deda = ''
+        
+        const DADUSS = {
+            Mpag:(V1,V2)=>FiltRel(null,{Data:Deda['Data'],Valr:Deda['Valr']})
+        }
+        if(g.Sug=='Mpag'){Deda = await GetTable(_R.Ty,FiltRel(null,{Id:_R.Id}))}
 
         // remove o oninput lá de cima e passa pra cá! dar return caso não seja List
         if(g.Tm=='List' ){
@@ -497,29 +502,21 @@
             Inn(div,Find.map(e=>`<a class="PT w100 Ct" onclick="SB_Link(this,'${e.Id}','${R}','Escape')"><p>${Griff(tm_P[REL](e),RX)}</p></a>`).join(''))
         }
         if(g.Tm=='Table'){
-            let = FindReal = []
-            if(REL=="GRAD"){                
-                const Find  = await Prov_Grad(_R.Ty,_R.Id,"F1") // tentar chamar GRD2 já junto dentro do Prov_Grad() dai assim eu elimino essas várias Linhas abaixo
-                const Find1 =   AutoCOMP(REL  , Find.filter(e=>e.Origem!='GRD2'))  // Filtra somente as que não vieram do GRD2
-                const Find2 = PadraoGRAD(Find1, Find.filter(e=>e.Origem=='GRD2'))  // Filtra somente as que vieram do GRD2
-                FindReal    = [...Find1,...Find2] // Junta os dois Arrays
-            }else{
-                if(g.Sug=='Grad') FindReal = await Prov_Grad()                // ['GRAD']          // as Grades mais Provável
-                if(g.Sug=='Mpag') FindReal = await GetTable(REL,null,'SemTM') // ['MPAG']          // Filtro Específico será probabilidade também (Data=, Valor=) por enquanto
-                if(g.Sug=='OKAY') FindReal = await GetTable(REL,null,'SemTM') // ['OS','UBER']     // Todas as que não estão OKAY
-                if(g.Sug=='Free') FindReal = await GetTable(REL,null,'SemTM') // ['ARTE','CLNT']   // Só os 50 mais recentes               
-            }
-            Inn(div,`<table><thead class="Stky" style="z-index:510"><tr>${BS[REL].Orden.map(t=>`<th class="${BN(t)}">${t}</th>`).join('')}</tr></thead><tbody>${Tm_Tr(REL,FindReal)}</tbody></table>`)
+            let = FIND = []
+            // se for Link criar a coluna do botãozinho de Link Icon Link (isso n precisa existir na Tabela) (é Simulado apenas no Sugg)
+            if(g.Sug=='Rcnt') FIND = await GetTable(REL,null,'SemTM')                 // ['ARTE']      // Só os 50 mais recentes               
+            if(g.Sug=='OKAY') FIND = await GetTable(REL,null,'SemTM')                 // ['OS','UBER'] // Todas as que não estão OKAY
+            if(g.Sug=='Grad') FIND = AutoCOMP(REL,await Prov_Grad(_R.Ty,_R.Id,"F1"))  // ['GRAD']      // as Grades mais Provável
+            if(g.Sug=='Mpag') FIND = AutoCOMP(REL,await Prob_MPAG(_R.Id))             // ['MPAG']
+            // no rpc não pode ser exibido Pix-
+            Inn(div,`<table><thead class="Stky" style="z-index:510"><tr>${BS[REL].Orden.map(t=>`<th class="${BN(t)}">${t}</th>`).join('')}</tr></thead><tbody>${Tm_Tr(REL,FIND)}</tbody></table>`)
         }
         if(g.Tm=='Card' ){}
     }
 
-    // GAMBIARRA
-    async function LinkaR(Eu,ID){ // Gambiarrinha pq isso tem que ser SB_Link (este é aquele botãozinho Icon link)
-        const P = $('.P-P',Eu.closest('.LnK')),_R = d_r(P) // td Ativo
-        await EditCell(P,ID)  // a Edição tem que ser Feita na tabela ATIVA
-        const {data,error}=await supaBASE.from(_R.Ty).select('*').eq('Id',_R.Id) // depois tem que usar as coisas de rodaTable() Limpesas de Select que ele traz os FK certinho
-        _tr(P).outerHTML = Tm_Tr(_R.Ty,data)
+    async function LinkaR(Eu,Val){
+        const P = $('.P-P',Eu.closest('.LnK'))
+        SB_Link(P,Val,d_R(P))
     }
 
     async function SB_Link(Eu,Val,R,Escape){
@@ -692,6 +689,7 @@
                     <button onclick="Push_Get('${Typ}','FaltaPg',[ null ,{'!Deve':0}]               )">Falta Pagamento</button>
                     <button onclick="Push_Get('${Typ}','Pendnts',['SERV',{'!Stts.Stts':'Concluído'}])">Pendentes      </button>
                     <button onclick="Push_Get('${Typ}','SemGrup',['SERV',{'Grup':null}]             )">sem Grupo      </button>
+                    <button onclick="Push_Get('${Typ}','SemMpag',['PGMT',{'Mpag':null,'!Form':'Av'}])">sem Mpag       </button>
                     <button onclick="">Prejuizos      </button>
                     `: ''
                 }

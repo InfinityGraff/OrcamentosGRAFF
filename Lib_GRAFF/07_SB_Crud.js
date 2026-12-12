@@ -102,7 +102,7 @@ const J={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         MySl:(e,R,Rgx   )=>`${Tm_Select2(e,R,ObjKey(Buxa),'Tipo')}`,
         MySl3:(e,R,Rgx,j)=>`${Tm_Select2(e,R,Buxa[j.Serv]|| [""])}`,
         Data:(e,R,Rgx  )=>`<p class="P-P Ct h100" name="${e?YMD(e):e}" onclick="TrcFih2(this,$('input',Pai(this)))">${BrevData(e?DMY(e):e||'')}</p><input type="date" data-R="${R}" class="NONE" value="${e?YMD(e):e}" onchange="EditCell(this)" onblur="Inn($('p',Pai(this)),YMD(this.value));TrcFih2(this,$('p',Pai(this)))">`,
-        OKAY:(e,R,Rgx  )=>['Add','Rmv'].map(E=>`<img data-R="${R}" class="P-P PT HOV" name="${e}" onclick="LinkaR(this,'${E=='Rmv'?'null':d_r(R).Id}')" src="./CrudSB/${E}Link.webp">`).join(''),
+        IcLk:(e,R,Rgx  )=>`<img data-R="${R}" class="P-P PT HOV" name="${e}" onclick="LinkaR(this,'${d_r(R).Id}')" src="./CrudSB/AddLink.webp">`,
         Bndj:(e,R,Rgx  )=>Tm_Bndj(R,getArr(e)),
         Link:(e,R,Rgx  )=>{return e!=''? Tm_Bndj(R,getArr(e)) : Tm_Link(e,R)},
     }
@@ -423,4 +423,9 @@ const J={},BS={},ALL={},PreTbl={},RT_Add=new Set(),RT_Rmv=new Set()
         // F2 — Status: Aceita somente grades cujo GRAD.Cnt2 seja diferente de "OK", excluindo também NULL.
         // F3 — Fornecedor: Aceita grades cujo GRAD.Id contenha algum dos fornecedores configurados em PROD.Forn[Modo].
         // F4 — Serviço e Tipo: Aceita grades cujo GRAD.SrvF e GRAD.TipF correspondam ao serviço e tipo definidos em Descrip. Se TipF estiver vazio, verifica apenas SrvF.
+    }
+    async function Prob_MPAG(Id){
+        const {data,error}=await supaBASE.rpc('prob_mpag',{p_id:Id})
+        if(error){console.error(error);return []}
+        return data??[]
     }
