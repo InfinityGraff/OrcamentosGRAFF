@@ -814,7 +814,7 @@ async function Cropar(d){
     c.width=t.width;c.height=t.height;Ctx(c).drawImage(d._img,0,0);CropInit(d)
 }
 
-async function ResolucaoReal(im){
+async function ResolucaoReal2(im){ // fazia um Loop pra descobrir a resolução real, seria pra processar toda vez até achar um pixel mínimo que não muda o resultado final
 
     function Detalhe(im,w,h){
         let s=Math.min(1,500/Math.max(w,h)),W=Math.max(2,Math.round(w*s)),H=Math.max(2,Math.round(h*s)),c=Cnv(),x=Ctx(c)
@@ -837,12 +837,17 @@ async function ResolucaoReal(im){
     return[w,h]
 }
 
+function ResolucaoReal(im,Max=1500){
+    const s=Math.min(1,Max/Math.max(im.width,im.height))
+    return [Math.max(1,Math.round(im.width*s)),Math.max(1,Math.round(im.height*s))]
+}
+
+
 async function TratarPrint(c,q=.7){
-    let [w,h]=await ResolucaoReal(c),t=Cnv(),x=Ctx(t)
+    let [w,h]=ResolucaoReal(c),t=Cnv(),x=Ctx(t)
     t.width=w;t.height=h
     x.imageSmoothingQuality='high'
     x.drawImage(c,0,0,w,h)
     return await BlobC(t,q)
 }
-
 
