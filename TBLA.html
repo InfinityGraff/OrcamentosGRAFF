@@ -685,6 +685,11 @@
             <a>.</a>
             <div class="gap Ct">
                 ${Typ=="PDDS"?`
+                    <button onclick="Push_Get('${Typ}','Pendnts',['SERV',{'Detg':null}])">F.Data      </button>
+                    <button onclick="Push_Get('${Typ}','Pendnts',['SERV',{'Grad':null}])">F.Grad      </button>
+                    <button onclick="Push_Get('${Typ}','Pendnts',['SERV',{'Arte':null}])">F.Arte      </button>
+                    <button onclick="Push_Get('${Typ}','Pendnts',['SERV',{'Cust.Grad':0}])">Pendentes   </button>
+
                     <button onclick="Push_Get('${Typ}','SemValr',[ null ,{'Valr' :0}]               )">Sem Valor      </button>
                     <button onclick="Push_Get('${Typ}','FaltaPg',[ null ,{'!Deve':0}]               )">Falta Pagamento</button>
                     <button onclick="Push_Get('${Typ}','Pendnts',['SERV',{'!Stts.Stts':'Concluído'}])">Pendentes      </button>
